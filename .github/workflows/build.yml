@@ -1,0 +1,33 @@
+name: Commitree项目构建
+on:
+  push:
+    branches: [ main ]        # 只在 main 分支 push 时触发
+  workflow_dispatch:          # 支持在 Actions 页面手动触发
+
+jobs:
+  windows-build:
+    name: 构建Windows桌面文件
+    runs-on: windows-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+
+      - name: 获取依赖
+        run: flutter pub get
+
+      - name: 构建项目
+        run: flutter build windows --release
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-release
+          path: build/windows/x64/runner/Release/
+          retention-days: 7
