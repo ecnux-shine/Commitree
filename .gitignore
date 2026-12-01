@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Commitree changes
+/.tmp/
+/plugins/
+/themes/
+
+# 本地安装包输出（Inno Setup）
+/dist/

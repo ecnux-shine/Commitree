@@ -1,17 +1,27 @@
+# Commitree 持续构建
+# 推送 main 或手动触发时产出 Windows / Linux 桌面包
 name: Commitree项目构建
 on:
   push:
-    branches: [ main ]        # 只在 main 分支 push 时触发
-  workflow_dispatch:          # 支持在 Actions 页面手动触发
+    branches: [ main ]
+  workflow_dispatch:
 
+# 构建分平台并行
+# 两个 job 互不依赖，任一失败不影响另一个继续跑
 jobs:
+  # 构建 Windows 桌面 release
+  # 产物不进 Release，只作为可下载 artifact 留存 7 天
   windows-build:
     name: 构建Windows桌面文件
     runs-on: windows-latest
     steps:
+      # 拉取仓库代码
+      # 后续 flutter 命令都基于这个工作目录
       - name: 检出代码
         uses: actions/checkout@v4
 
+      # 安装并缓存 Flutter SDK
+      # 锁定 3.47.9 与本地开发版本一致，避免产物行为漂移
       - name: 安装 Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -19,15 +29,74 @@ jobs:
           flutter-version: 3.47.9
           cache: true
 
+      # 拉取 pub 依赖
+      # 必须在 build 之前，否则插件注册文件生成不出来
       - name: 获取依赖
         run: flutter pub get
 
+      # 编译 Windows release
+      # 输出 build/windows/x64/runner/Release 整个目录
       - name: 构建项目
         run: flutter build windows --release
 
+      # 上传 Windows 产物
+      # 打包整个 Release 目录，缺 dll 或 data 都无法运行
       - name: 上传构建产物
         uses: actions/upload-artifact@v4
         with:
           name: windows-release
           path: build/windows/x64/runner/Release/
+          retention-days: 7
+
+  # 构建 Linux 桌面 release
+  # 产物同样只做 artifact，Linux 包在本流程不签名不分发
+  linux-build:
+    name: 构建Linux桌面文件
+    runs-on: ubuntu-latest
+    steps:
+      # 拉取仓库代码
+      # 与 Windows job 各自独立检出，不做跨 job 复用
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # 装 Linux 编译工具链与 GTK 头文件
+      # 缺 libgtk-3-dev 会在 cmake 配置阶段直接失败
+      - name: 安装系统依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev libglu1-mesa-dev
+
+      # 安装并缓存 Flutter SDK
+      # 版本与 Windows job 严格对齐，保证两端产物同源
+      - name: 安装 Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.9
+          cache: true
+
+      # 打开 Linux 桌面构建开关
+      # runner 默认只启用 web/android，不显式开启会报无 linux 目标
+      - name: 启用 Linux 桌面支持
+        run: flutter config --enable-linux-desktop
+
+      # 拉取 pub 依赖
+      # 与 Windows 侧同源，保证插件解析结果一致
+      - name: 获取依赖
+        run: flutter pub get
+
+      # 编译 Linux release
+      # 输出 build/linux/x64/release/bundle 整个目录
+      - name: 构建项目
+        run: flutter build linux --release
+
+      # 上传 Linux 产物
+      # 打包整个 bundle，可执行文件依赖同目录 lib 与 data
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-release
+          path: build/linux/x64/release/bundle/
           retention-days: 7
