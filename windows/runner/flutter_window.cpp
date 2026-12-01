@@ -65,6 +65,16 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
     case WM_FONTCHANGE:
       flutter_controller_->engine()->ReloadSystemFonts();
       break;
+    case WM_SIZE:
+    case WM_SHOWWINDOW:
+    case WM_DPICHANGED:
+    case WM_EXITSIZEMOVE:
+      // The engine may have no pending frame after an external resize or
+      // re-show, so request one explicitly to avoid a blank startup surface.
+      if (flutter_controller_) {
+        flutter_controller_->ForceRedraw();
+      }
+      break;
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
