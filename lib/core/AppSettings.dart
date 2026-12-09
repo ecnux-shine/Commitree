@@ -28,8 +28,12 @@ class AppSettings {
     if (_loaded) return;
     _loaded = true;
     try {
-      final File file = AppPaths.settingsFile();
-      if (!file.existsSync()) return;
+      File file = AppPaths.settingsFile();
+      if (!file.existsSync()) {
+        final File legacy = AppPaths.legacySettingsFile();
+        if (!legacy.existsSync()) return;
+        file = legacy;
+      }
       final Object? decoded = jsonDecode(await file.readAsString());
       if (decoded is! Map<String, dynamic>) return;
       final String? executable = decoded['gitExecutable'] as String?;

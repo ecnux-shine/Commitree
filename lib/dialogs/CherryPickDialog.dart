@@ -338,8 +338,7 @@ class _CherryPickDialogState extends State<CherryPickDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'Cherry pick',
+              Text(LocalizationService.instance.t('Cherry pick'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -411,8 +410,7 @@ class _CherryPickDialogState extends State<CherryPickDialog> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Text(
-              'Commits',
+            Text(LocalizationService.instance.t('Commits'),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
@@ -479,8 +477,7 @@ class _CherryPickDialogState extends State<CherryPickDialog> {
     if (_commits.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 30),
-        child: Text(
-          'No commits available',
+        child: Text(LocalizationService.instance.t('No commits available'),
           textAlign: TextAlign.center,
           style: TextStyle(
             fontSize: 12,

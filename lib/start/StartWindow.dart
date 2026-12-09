@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -13,6 +14,7 @@ import '../core/Fonts.dart';
 import '../core/RecentProjects.dart';
 import '../core/RepoWatcher.dart';
 import '../core/SessionState.dart';
+import '../core/WindowDefaults.dart';
 import '../menu/MenuButton.dart';
 import '../menu/ToolButton.dart';
 import '../menu/ToolsMenu.dart';
@@ -33,14 +35,11 @@ class StartWindow extends StatefulWidget {
   final VoidCallback onOpen;
   final VoidCallback onPull;
 
-  final bool restoredProject;
-
   const StartWindow({
     super.key,
     required this.onNew,
     required this.onOpen,
     required this.onPull,
-    this.restoredProject = false,
   });
 
   @override
@@ -51,11 +50,12 @@ class _StartWindowState extends State<StartWindow> {
   static const double _recentPanelWidth = 240;
 
   int _generation = RepoWatcher.instance.generation;
-  late bool _visible = !widget.restoredProject;
+  late bool _visible = RepoWatcher.instance.welcomeVisible;
 
   AppPalette get _p => ThemeService.instance.palette.value;
 
-  String _t(String key) => LocalizationService.instance.t(key);
+  String _t(String key, [Map<String, Object?>? params]) =>
+      LocalizationService.instance.t(key, params);
   bool _recentExpanded = true;
   List<RecentProject> _recent = <RecentProject>[];
 
@@ -66,9 +66,11 @@ class _StartWindowState extends State<StartWindow> {
     RepoWatcher.instance.addListener(_onRepositoryChanged);
     ThemeService.instance.palette.addListener(_onAppearanceChanged);
     AppSettings.instance.language.addListener(_onAppearanceChanged);
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _configureWindow(_visible),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_visible && RepoWatcher.instance.generation == 0) {
+        _configureWindow(true);
+      }
+    });
   }
 
   @override
@@ -85,12 +87,23 @@ class _StartWindowState extends State<StartWindow> {
     if (fixed) {
       window.unmaximize();
       window.isFullScreen = false;
+      window.minimumSize = WindowDefaults.welcomeSize.toNative();
+      window.isResizable = false;
+      window.isMinimizable = false;
+      window.isMaximizable = false;
+      window.setSize(WindowDefaults.welcomeSize.toNative(), false);
+      window.center();
+      return;
     }
-    window.isResizable = !fixed;
-    window.isMinimizable = !fixed;
-    window.isMaximizable = !fixed;
+
+    window.minimumSize = WindowDefaults.minimumWorkspaceSize.toNative();
+    window.isResizable = true;
+    window.isMinimizable = true;
+    window.isMaximizable = true;
+    final ui.FlutterView view =
+        WidgetsBinding.instance.platformDispatcher.views.first;
     window.setSize(
-      (fixed ? const Size(720, 460) : const Size(1280, 720)).toNative(),
+      WindowDefaults.workspaceSize(WindowDefaults.screenSize(view)).toNative(),
       false,
     );
     window.center();
@@ -109,6 +122,7 @@ class _StartWindowState extends State<StartWindow> {
     final Directory? root = RepoWatcher.instance.rootDirectory;
     if (root == null) {
       SessionState.instance.rememberWelcome();
+      RepoWatcher.instance.welcomeVisible = true;
       setState(() {
         _recent = RecentProjects.instance.load();
         _visible = true;
@@ -123,6 +137,7 @@ class _StartWindowState extends State<StartWindow> {
       setState(() => _recent = RecentProjects.instance.load());
     });
     if (_visible) {
+      RepoWatcher.instance.welcomeVisible = false;
       _configureWindow(false);
       setState(() => _visible = false);
     }
@@ -134,13 +149,16 @@ class _StartWindowState extends State<StartWindow> {
       if (!mounted) return;
       final bool remove = await AppPopup.confirm(
         context,
-        title: 'Project not found',
-        message:
-            'The project folder could not be located:\n${project.path}\n\n'
-            'It may have been moved, renamed or deleted.\n\n'
-            'Remove ${project.displayName} from the recent list?',
-        cancelLabel: 'Keep',
-        confirmLabel: 'Remove',
+        title: LocalizationService.instance.t('Project not found'),
+        message: _t(
+          'The project folder could not be located:\n{path}\n\nIt may have been moved, renamed or deleted.\n\nRemove {name} from the recent list?',
+          <String, Object?>{
+            'path': project.path,
+            'name': project.displayName,
+          },
+        ),
+        cancelLabel: LocalizationService.instance.t('Keep'),
+        confirmLabel: LocalizationService.instance.t('Remove'),
         warning: true,
       );
       if (!remove || !mounted) return;
@@ -150,9 +168,12 @@ class _StartWindowState extends State<StartWindow> {
     }
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Open project',
-      message: 'Open ${project.displayName}?\n${project.displayPath}',
-      confirmLabel: 'Open',
+      title: LocalizationService.instance.t('Open project'),
+      message: _t('Open {name}?\n{path}', <String, Object?>{
+        'name': project.displayName,
+        'path': project.displayPath,
+      }),
+      confirmLabel: LocalizationService.instance.t('Open'),
     );
     if (!confirmed || !mounted) return;
     RepoWatcher.instance.openDirectory(directory);
@@ -161,10 +182,12 @@ class _StartWindowState extends State<StartWindow> {
   Future<void> _removeRecent(RecentProject project) async {
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Remove from recent',
-      message:
-          'Remove ${project.displayName} from the recent list?\n${project.displayPath}\n\nThe project folder is not deleted.',
-      confirmLabel: 'Remove',
+      title: LocalizationService.instance.t('Remove from recent'),
+      message: _t(
+        'Remove {name} from the recent list?\n{path}\n\nThe project folder is not deleted.',
+        <String, Object?>{'name': project.displayName, 'path': project.displayPath},
+      ),
+      confirmLabel: LocalizationService.instance.t('Remove'),
     );
     if (!confirmed || !mounted) return;
     RecentProjects.instance.remove(project.path);
@@ -305,7 +328,7 @@ class _StartWindowState extends State<StartWindow> {
                     right: 12,
                     bottom: 12,
                     child: Tooltip(
-                      message: 'Settings',
+                      message: LocalizationService.instance.t('Settings'),
                       child: HoverIconButton(
                         onPress: () => showSettingsDialog(context),
                         width: 32,

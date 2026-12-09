@@ -202,8 +202,7 @@ class _AddRemoteDialogState extends State<AddRemoteDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          'Name',
+        Text(LocalizationService.instance.t('Name'),
           style: TextStyle(
             fontSize: 11,
             color: ThemeService.instance.palette.value.muted,
@@ -230,8 +229,7 @@ class _AddRemoteDialogState extends State<AddRemoteDialog> {
           borderRadius: 6,
         ),
         SizedBox(height: 12),
-        Text(
-          'URL',
+        Text(LocalizationService.instance.t('URL'),
           style: TextStyle(
             fontSize: 11,
             color: ThemeService.instance.palette.value.muted,
@@ -318,8 +316,7 @@ class _AddRemoteDialogState extends State<AddRemoteDialog> {
             GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => _pickBranches = !_pickBranches),
-              child: Text(
-                'Choose branches to track',
+              child: Text(LocalizationService.instance.t('Choose branches to track'),
                 style: TextStyle(
                   fontSize: 12,
                   color: _pickBranches
@@ -346,8 +343,7 @@ class _AddRemoteDialogState extends State<AddRemoteDialog> {
             child: _branches.isEmpty
                 ? Padding(
                     padding: EdgeInsets.symmetric(vertical: 14),
-                    child: Text(
-                      'Remote branch list is unavailable',
+                    child: Text(LocalizationService.instance.t('Remote branch list is unavailable'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 11.5,
@@ -416,8 +412,7 @@ class _AddRemoteDialogState extends State<AddRemoteDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      'Import all tags from the remote',
+                    Text(LocalizationService.instance.t('Import all tags from the remote'),
                       style: TextStyle(
                         fontSize: 12,
                         color: _allTags

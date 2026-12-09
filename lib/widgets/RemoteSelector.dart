@@ -230,14 +230,14 @@ class RemoteSelectorState extends State<RemoteSelector> {
                         _hideMore();
                         _rename(remote);
                       },
-                      text: 'Rename',
+                      text: LocalizationService.instance.t('Rename'),
                     ),
                     ToolButton(
                       onPress: () {
                         _hideMore();
                         _remove(remote);
                       },
-                      text: 'Delete',
+                      text: LocalizationService.instance.t('Delete'),
                       fontColor: ThemeService.instance.palette.value.danger,
                       hoverFontColor: const Color(0xFFC13B3B),
                     ),
@@ -256,10 +256,10 @@ class RemoteSelectorState extends State<RemoteSelector> {
     _hideMenu();
     final String? name = await NameInputDialog.show(
       context,
-      title: 'Rename remote',
-      hintText: 'Remote name',
+      title: LocalizationService.instance.t('Rename remote'),
+      hintText: LocalizationService.instance.t('Remote name'),
       initialText: remote,
-      confirmLabel: 'Rename',
+      confirmLabel: LocalizationService.instance.t('Rename'),
     );
     if (name == null || !mounted) return;
     await RemoteService.rename(context, from: remote, to: name.trim());

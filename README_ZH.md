@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="许可证"></a>
   <a href="https://github.com/ecnux-shine/Commitree/actions/workflows/build.yml">
   <img src="https://img.shields.io/badge/Flutter-3.47.9-02569B" alt="Flutter 3.47.9">
-  <img src="https://img.shields.io/badge/version-0.1.0-6E7681" alt="版本 0.1.0">
+  <img src="https://img.shields.io/badge/version-0.1.1-6E7681" alt="版本 0.1.1">
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@ Commitree 是一款把 Git 正在做什么直接呈现出来的桌面 Git 客户
 
 它面向已经熟悉 Git、不希望工具隐藏所执行命令的人。所有 Git 操作都通过你指定的 `git` 可执行文件执行，因此钩子（hooks）、凭据助手（credential helpers）和现有配置都和在命令行里一样生效。
 
-> **状态：** 早期开发阶段（`0.1.0`）。目前以 Windows 为主要平台；项目中包含 macOS 与 Linux 的 runner，但尚未纳入 CI。
+> **状态：** 早期开发阶段（`0.1.1`）。目前以 Windows 为主要平台；CI 已覆盖 Windows 与 Linux，macOS runner 尚未纳入。
 
 <p align="center">
   <img src="res/img/screenshot.png" width="760" alt="Commitree 欢迎窗口">
@@ -71,7 +71,7 @@ Commitree 是一款把 Git 正在做什么直接呈现出来的桌面 Git 客户
 
 - 基于泳道布局绘制的提交图，带分支、标签与远程分支标记
 - 提交详情面板：提交信息、作者、日期与变更文件
-- 差异查看器，带语法高亮，支持统一 / 分栏两种布局
+- 差异查看器，按增删着色，支持统一 / 分栏两种布局
 - 提交右键菜单：新建分支、新建标签、cherry-pick、revert、reset（soft / mixed / hard）、rebase、交互式 rebase、移动分支、修改提交信息
 
 ### 分支与远程
@@ -95,8 +95,8 @@ Commitree 是一款把 Git 正在做什么直接呈现出来的桌面 Git 客户
 
 ### 外观与语言
 
-- 内置浅色与深色调色板，并支持从 `themes/` 加载自定义主题
-- 开箱提供英文与简体中文，并支持语言包
+- 内置浅色与深色调色板，自定义主题可从 `themes/` 加载，也可在设置里上传主题包（`.zip` 或 JSON）
+- 开箱提供英文与简体中文，并支持语言包（设置里可上传 `.zip` 或 `.json`）
 - 设置项覆盖主题、语言、Git 身份（`git config --global`）、Git 可执行文件与扩展
 - 启动时检查 GitHub 上的最新标签，可「跳过此版本」
 
@@ -140,7 +140,12 @@ flutter analyze
 flutter build windows --release
 ```
 
-产物位于 `build/windows/x64/runner/Release/`。`.github/workflows/build.yml` 中的 GitHub Actions 工作流会在每次推送到 `main` 以及手动触发时生成相同的产物（`windows-release`，保留 7 天）。
+产物位于 `build/windows/x64/runner/Release/`。
+
+两个 GitHub Actions 工作流：
+
+- `.github/workflows/build.yml` —— 推送 `main` 或手动触发时并行构建 Windows 与 Linux 桌面包，分别上传为 `windows-release` 与 `linux-release` artifact，保留 7 天，不发布 Release。
+- `.github/workflows/release.yml` —— 推送 `v*.*.*` 标签或手动触发时，先校验标签与 `pubspec.yaml` 版本一致，再产出 `Commitree-<版本>-windows-x64.zip`（便携版）、`Commitree-<版本>-windows-x64-setup.exe`（Inno Setup 安装包）与 `Commitree-<版本>-linux-x64.tar.gz`，附 `SHA256SUMS.txt` 并创建 Release。
 
 预编译版本（如有）会发布在 [Releases](https://github.com/ecnux-shine/Commitree/releases) 页面。
 
@@ -168,30 +173,32 @@ Commitree/
 │  ├─ menu/                  自绘菜单系统（多级弹出、树控制器、工具栏按钮）
 │  └─ start/                 欢迎窗口与最近项目面板
 ├─ res/
-│  ├─ img/                   图标与图片
+│  ├─ img/                   图标、Logo 与文档截图
 │  ├─ icons/                 SVG 图标集
 │  └─ font/                  JetBrains Mono
-├─ themes/Warm/              自定义主题示例
-├─ plugins/Japanese/         语言包示例
+├─ windows/                  Windows runner（含 `win32_window`）与 Inno Setup 安装包脚本
+├─ linux/ · macos/           其他平台 runner（macOS 未纳入 CI）
+├─ themes/Warm/ · plugins/Japanese/
+│                            本地测试样例（主题与语言包，不随安装包分发）
 ├─ test/                     Widget 测试脚手架
-└─ .github/workflows/        Windows 发布构建
+└─ .github/workflows/        Windows / Linux 构建与发布流程
 ```
 
 ---
 
 ## 架构说明
 
-**Git 集成。** 所有仓库操作都通过 `GitExec.run` 交给 `git` 命令行执行，显式使用 `-C <root>`，stdout/stderr 按 UTF-8 解码。项目中没有 libgit2 或 FFI 层。可执行文件在启动时解析一次，在 **设置 → Git** 中校验后复用。
+**Git 集成。** 所有仓库操作都通过 `GitExec.run` 交给 `git` 命令行执行，显式使用 `-C <root>`，stdout/stderr 按 UTF-8 解码。Git 调用层没有 libgit2，也不直接使用 FFI；终端由 `kyroon_pty`、窗口能力由 `window_manager`（cnativeapi）各自的原生实现提供。可执行文件在启动时解析一次，在 **设置 → Git** 中校验后复用。
 
 **仓库监听。** `RepoWatcher` 订阅文件系统事件，对短时间内的连续事件做防抖，并把 `.git/index` 的变化与 `HEAD`/refs 的变化分开处理。暂存区因 index 变化而刷新，历史视图只在引用变化时重新加载，因此每次 `git status` 都不会让提交图闪烁。Commitree 自身命令触发的事件会在短时间内被忽略。
 
 **状态管理。** 没有引入状态管理库。服务以单例形式暴露 `ValueNotifier` / `ChangeNotifier`，组件只监听自己需要的那一个（`ThemeService.palette`、`RepoWatcher.historyRevision`、`RemoteOperationProgress.active` 等）。
 
-**渲染。** 提交图由 `GitTreeLayout` 计算布局，再由 `GitGraphView` 中的 `CustomPainter` 绘制；标签宽度在布局前先行测量，避免泳道重叠。菜单、按钮、复选框、输入框与标题栏都是自绘组件，而非原生 Material 控件。
+**渲染。** 提交图由 `GitTreeLayout` 计算布局，再由 `GitGraphView` 中的 `CustomPainter` 绘制；标签宽度在布局前先行测量，避免泳道重叠。菜单、按钮、复选框与标题栏都是自绘组件，输入框则以 Material `TextField` 为基础定制外观。
 
-**性能。** 大目录扫描与 `.gitignore` 解析通过 `compute` 放到 isolate 中执行。文件列表与解析后的忽略规则按仓库缓存，并设有较短的过期时间（见下文）。
+**性能。** 大目录扫描与 `.gitignore` 解析通过 `compute` 放到 isolate 中执行。文件列表与解析后的忽略规则按仓库缓存，5 分钟后失效。
 
-**本地化。** `LocalizationService.t(key)` 查表取词；英文即键名本身，简体中文为内置表，其他语言是启动时发现的 JSON 包。切换语言通过 revision notifier 即时刷新界面。
+**本地化。** `LocalizationService.t(key)` 查表取词；英文即键名本身，简体中文为内置表，其他语言是启动时发现的 JSON 包。切换语言会让界面在新的语言键下整体重建，译文即时生效。
 
 **主题。** `AppPalette` 定义十个语义颜色（`background`、`surface`、`surfaceAlt`、`border`、`text`、`muted`、`accent`、`hover`、`selection`、`danger`）。浅色与深色编译在内，其余主题从 `themes/` 加载。
 
@@ -199,46 +206,45 @@ Commitree/
 
 ## 数据存放位置
 
-Commitree 的数据与缓存都放在自身目录或系统配置目录中，不落在被打开的仓库里。下表所有路径均以应用目录或系统配置目录为基准，与仓库根目录无关。
+Commitree 的数据与缓存都放在自身目录中，不落在被打开的仓库里（旧版本的系统配置目录仅作为一次性迁移来源）。下表所有路径均以应用目录为基准，与仓库根目录无关。
 
 | 内容 | 位置 |
 | --- | --- |
-| 设置 | Windows：`%APPDATA%\Commitree\settings.json` · 其他平台：`~/.config/commitree/settings.json` |
+| 设置 | `<应用目录>/.tmp/settings.json`（若该文件缺失，会一次性读取旧的 `%APPDATA%\Commitree\settings.json` 作为迁移来源） |
 | 最近项目 | `<应用目录>/.tmp/recent.json` |
 | 上次会话 | `<应用目录>/.tmp/session.json` |
 | 版本信息缓存 | `<应用目录>/.tmp/about.json` |
 | 按仓库生成的缓存 | `<应用目录>/.tmp/repos/<sha256(仓库路径)>/`（`files.json`、`gitignore.json`） |
-| 主题 | `<应用目录>/themes/<名称>/theme.json` |
-| 语言包 | `<应用目录>/Plugins/`（仓库中以 `plugins/` 提供） |
+| 主题 | `<应用目录>/themes/<名称>/theme.json`（上传的 `.zip` 会解压成同名目录） |
+| 语言包 | `<应用目录>/plugins/`（目录内含 `plugin.json`，或单个 `.json` 文件；上传的 `.zip` 解压成同名目录） |
 
-`<应用目录>` 在设置了 `COMMITREE_ROOT` 环境变量时取该值，否则向上查找包含 `pubspec.yaml` 或 `res/` 的最近目录（便于开发时使用），最后回退到可执行文件所在目录。
+`<应用目录>` 在设置了 `COMMITREE_ROOT` 环境变量时取该值，否则取可执行文件（`commitree.exe`）所在目录。
 
 ---
 
 ## 主题与语言包
 
-**主题** —— 将 JSON 文件放到 `themes/<名称>/theme.json`（或 `themes/<名称>.json`）。只有 `background`、`surface`、`text` 是必填项，其余颜色回退到内置调色板；深浅模式根据 `background` 与 `text` 的相对亮度推断。完整示例见 [`themes/Warm/theme.json`](themes/Warm/theme.json)。
+**主题** —— 将 JSON 文件放到 `themes/<名称>/theme.json`（或 `themes/<名称>.json`），或在 **设置 → 选项 → 主题 → 上传** 里选择 `.zip`（自动解压为同名目录）。只有 `background`、`surface`、`text` 是必填项，其余颜色回退到内置调色板；深浅模式根据 `background` 与 `text` 的相对亮度推断。
 
 ```json
 {
-  "name": "Warm",
+  "name": "MyTheme",
   "colors": {
-    "background": "#F6EBDD",
-    "surface": "#FFF9F0",
-    "text": "#4A3B2A",
-    "accent": "#C07A3E"
+    "background": "#F4EAE0",
+    "surface": "#FFFCF8",
+    "text": "#3B2E24",
+    "accent": "#C0703A"
   }
 }
 ```
 
-**语言包** —— 插件目录下的 JSON 文件，`strings` 是「英文原文 → 译文」的映射。英文与简体中文已内置；示例见 [`plugins/Japanese/plugin.json`](plugins/Japanese/plugin.json)。
+**语言包** —— 插件目录下的 JSON 文件，`name` 是语言下拉里显示的名称，`strings` 是「英文原文 → 译文」的映射；文件可放在 `plugins/<名称>/plugin.json`，也可直接放 `plugins/<名称>.json`，两种形式都支持 `.zip` 上传。英文与简体中文已内置。
 
 ```json
 {
   "type": "language",
-  "name": "Japanese",
-  "code": "ja",
-  "strings": { "Settings": "設定", "Cancel": "キャンセル" }
+  "name": "Français",
+  "strings": { "Settings": "Paramètres", "Cancel": "Annuler" }
 }
 ```
 

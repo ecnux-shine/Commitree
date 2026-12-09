@@ -203,9 +203,12 @@ class _BranchSelectorState extends State<BranchSelector> {
 
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Delete branch',
-      message: 'Delete branch "$branch"? This cannot be undone.',
-      confirmLabel: 'Delete',
+      title: LocalizationService.instance.t('Delete branch'),
+      message: LocalizationService.instance.t(
+        'Delete branch "{branch}"? This cannot be undone.',
+        <String, Object?>{'branch': branch},
+      ),
+      confirmLabel: LocalizationService.instance.t('Delete'),
       destructive: true,
     );
     if (!confirmed || !mounted || _busy) return;
@@ -376,7 +379,7 @@ class _BranchSelectorState extends State<BranchSelector> {
     );
     children.add(
       _BranchMenuItem(
-        label: 'New branch',
+        label: LocalizationService.instance.t('New branch'),
         icon: Icons.add_rounded,
         textColor: ThemeService.instance.palette.value.accent,
         fontWeight: FontWeight.w500,

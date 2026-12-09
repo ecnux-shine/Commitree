@@ -232,11 +232,10 @@ class _ConflictResolveDialogState extends State<ConflictResolveDialog> {
       if (!mounted) return;
       final bool proceed = await AppPopup.confirm(
         context,
-        title: 'Unresolved markers',
+        title: LocalizationService.instance.t('Unresolved markers'),
         message:
-            'The content still contains conflict markers. '
-            'Save anyway?',
-        confirmLabel: 'Save anyway',
+            LocalizationService.instance.t('The content still contains conflict markers. Save anyway?'),
+        confirmLabel: LocalizationService.instance.t('Save anyway'),
       );
       if (!proceed || !mounted) return;
     }
@@ -290,8 +289,7 @@ class _ConflictResolveDialogState extends State<ConflictResolveDialog> {
               Row(
                 children: <Widget>[
                   Expanded(
-                    child: Text(
-                      'Resolve conflict',
+                    child: Text(LocalizationService.instance.t('Resolve conflict'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -341,17 +339,17 @@ class _ConflictResolveDialogState extends State<ConflictResolveDialog> {
                     ),
                     const Spacer(),
                     _SmallButton(
-                      label: 'All ours',
+                      label: LocalizationService.instance.t('All ours'),
                       onTap: () => _applyAll(ConflictChoice.ours),
                     ),
                     SizedBox(width: 6),
                     _SmallButton(
-                      label: 'All theirs',
+                      label: LocalizationService.instance.t('All theirs'),
                       onTap: () => _applyAll(ConflictChoice.theirs),
                     ),
                     SizedBox(width: 6),
                     _SmallButton(
-                      label: 'All both',
+                      label: LocalizationService.instance.t('All both'),
                       onTap: () => _applyAll(ConflictChoice.both),
                     ),
                   ],
@@ -365,8 +363,7 @@ class _ConflictResolveDialogState extends State<ConflictResolveDialog> {
                         width: 230,
                         child: _hunks.isEmpty
                             ? Center(
-                                child: Text(
-                                  'No conflict markers found.\nEdit the content on the right.',
+                                child: Text(LocalizationService.instance.t('No conflict markers found.\nEdit the content on the right.'),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 11.5,
@@ -396,8 +393,7 @@ class _ConflictResolveDialogState extends State<ConflictResolveDialog> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
-                            Text(
-                              'Result (editable)',
+                            Text(LocalizationService.instance.t('Result (editable)'),
                               style: TextStyle(
                                 fontSize: 11,
                                 color:
@@ -486,7 +482,7 @@ class _ConflictResolveDialogState extends State<ConflictResolveDialog> {
                       ignoring: _loading || _saving,
                       child: HoverButton(
                         onPress: _save,
-                        text: 'Mark resolved',
+                        text: LocalizationService.instance.t('Mark resolved'),
                         width: 110,
                         height: 30,
                         radius: 6,
@@ -594,19 +590,19 @@ class _HunkCard extends StatelessWidget {
           Row(
             children: <Widget>[
               _ChoiceChip(
-                label: 'Ours',
+                label: LocalizationService.instance.t('Ours'),
                 selected: hunk.choice == ConflictChoice.ours,
                 onTap: () => onChanged(ConflictChoice.ours),
               ),
               SizedBox(width: 5),
               _ChoiceChip(
-                label: 'Theirs',
+                label: LocalizationService.instance.t('Theirs'),
                 selected: hunk.choice == ConflictChoice.theirs,
                 onTap: () => onChanged(ConflictChoice.theirs),
               ),
               SizedBox(width: 5),
               _ChoiceChip(
-                label: 'Both',
+                label: LocalizationService.instance.t('Both'),
                 selected: hunk.choice == ConflictChoice.both,
                 onTap: () => onChanged(ConflictChoice.both),
               ),

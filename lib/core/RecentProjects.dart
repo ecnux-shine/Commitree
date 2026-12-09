@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'AppPaths.dart';
 import 'GitExec.dart';
 
 class RecentProject {
@@ -40,23 +41,10 @@ class RecentProjects {
 
   List<RecentProject> get items => List<RecentProject>.unmodifiable(_items);
 
-  static Directory toolRoot() {
-    Directory directory = File(Platform.resolvedExecutable).parent;
-    for (int i = 0; i < 8; i++) {
-      if (File('${directory.path}${Platform.pathSeparator}pubspec.yaml')
-          .existsSync()) {
-        return directory;
-      }
-      final Directory parent = directory.parent;
-      if (parent.path == directory.path) break;
-      directory = parent;
-    }
-    return File(Platform.resolvedExecutable).parent;
-  }
-
   static File _file() => File(
-    '${toolRoot().path}${Platform.pathSeparator}.tmp'
-    '${Platform.pathSeparator}recent.json',
+    <String>[AppPaths.cacheDir().path, 'recent.json'].join(
+      Platform.pathSeparator,
+    ),
   );
 
   List<RecentProject> load() {

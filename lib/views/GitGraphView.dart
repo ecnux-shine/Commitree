@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../core/AppPaths.dart';
 import '../core/AppPopup.dart';
 import '../core/AppSettings.dart';
 import '../core/Fonts.dart';
@@ -23,6 +24,7 @@ import '../dialogs/CommitAmendDialog.dart';
 import '../dialogs/CommitPickerDialog.dart';
 import '../dialogs/CherryPickDialog.dart';
 import '../dialogs/CreateTagDialog.dart';
+import '../dialogs/DeleteTagsDialog.dart';
 import '../dialogs/EditCommitMessageDialog.dart';
 import '../dialogs/InteractiveRebaseDialog.dart';
 import '../dialogs/MergeBranchDialog.dart';
@@ -82,7 +84,8 @@ class GitGraphView extends StatefulWidget {
 
 class _GitGraphViewState extends State<GitGraphView> {
   AppPalette get _p => ThemeService.instance.palette.value;
-  String _t(String key) => LocalizationService.instance.t(key);
+  String _t(String key, [Map<String, Object?>? params]) =>
+      LocalizationService.instance.t(key, params);
 
   void _onPaletteChanged() {
     if (mounted) setState(() {});
@@ -285,7 +288,7 @@ class _GitGraphViewState extends State<GitGraphView> {
       _createTagItem(node),
       ..._deleteTagItems(node),
       _NodeMenuItem(
-        label: 'Move branch',
+        label: LocalizationService.instance.t('Move branch'),
         width: 150,
         onTap: () {
           _hideNodeMenu();
@@ -355,7 +358,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         _mergeBranches();
       case GitMenuAction.revert:
         _pickAndRun(
-          title: 'Revert commit',
+          title: LocalizationService.instance.t('Revert commit'),
           action: (GitGraphNode node) => _revertCommit(node),
         );
       case GitMenuAction.reset:
@@ -418,7 +421,7 @@ class _GitGraphViewState extends State<GitGraphView> {
 
   Widget _newBranchItem(GitGraphNode node) {
     return _NodeMenuItem(
-      label: 'New branch',
+      label: LocalizationService.instance.t('New branch'),
       width: 150,
       onTap: () {
         _hideNodeMenu();
@@ -433,7 +436,7 @@ class _GitGraphViewState extends State<GitGraphView> {
 
   Widget _createTagItem(GitGraphNode node) {
     return _NodeMenuItem(
-      label: 'New tag',
+      label: LocalizationService.instance.t('New tag'),
       width: 150,
       onTap: () {
         _hideNodeMenu();
@@ -443,16 +446,16 @@ class _GitGraphViewState extends State<GitGraphView> {
   }
 
   List<Widget> _deleteTagItems(GitGraphNode node) {
+    if (node.tags.isEmpty) return const <Widget>[];
     return <Widget>[
-      for (final String tag in node.tags)
-        _NodeMenuItem(
-          label: 'Delete tag $tag',
-          width: 150,
-          onTap: () {
-            _hideNodeMenu();
-            _deleteTag(tag);
-          },
-        ),
+      _NodeMenuItem(
+        label: _t('Delete tags'),
+        width: 150,
+        onTap: () {
+          _hideNodeMenu();
+          _deleteTags(node);
+        },
+      ),
     ];
   }
 
@@ -467,7 +470,7 @@ class _GitGraphViewState extends State<GitGraphView> {
       _createTagItem(node),
       ..._deleteTagItems(node),
       _NodeMenuItem(
-        label: 'Rebase',
+        label: LocalizationService.instance.t('Rebase'),
         width: 150,
         onTap: () {
           _hideNodeMenu();
@@ -475,7 +478,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         },
       ),
       _NodeMenuItem(
-        label: 'Merge',
+        label: LocalizationService.instance.t('Merge'),
         width: 150,
         onTap: () {
           _hideNodeMenu();
@@ -483,7 +486,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         },
       ),
       _NodeMenuItem(
-        label: 'Move branch',
+        label: LocalizationService.instance.t('Move branch'),
         width: 150,
         onTap: () {
           _hideNodeMenu();
@@ -499,7 +502,7 @@ class _GitGraphViewState extends State<GitGraphView> {
       _createTagItem(node),
       ..._deleteTagItems(node),
       _NodeMenuItem(
-        label: 'Edit message',
+        label: LocalizationService.instance.t('Edit message'),
         width: 150,
         onTap: () {
           _hideNodeMenu();
@@ -508,7 +511,7 @@ class _GitGraphViewState extends State<GitGraphView> {
       ),
       if (!node.isHead)
         _NodeMenuItem(
-          label: 'Reset',
+          label: LocalizationService.instance.t('Reset'),
           width: 150,
           onTap: () {
             _hideNodeMenu();
@@ -516,7 +519,7 @@ class _GitGraphViewState extends State<GitGraphView> {
           },
         ),
       _NodeMenuItem(
-        label: 'Revert',
+        label: LocalizationService.instance.t('Revert'),
         width: 150,
         onTap: () {
           _hideNodeMenu();
@@ -524,7 +527,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         },
       ),
       _NodeMenuItem(
-        label: 'Move branch',
+        label: LocalizationService.instance.t('Move branch'),
         width: 150,
         onTap: () {
           _hideNodeMenu();
@@ -779,12 +782,12 @@ class _GitGraphViewState extends State<GitGraphView> {
 
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Confirm merge',
+      title: LocalizationService.instance.t('Confirm merge'),
       message:
           'Merge branch "${selection.source}" into "${selection.target}"?\n\n'
           'Git will switch to "${selection.target}" and create a merge commit. '
           'Your working tree will be updated.',
-      confirmLabel: 'Merge',
+      confirmLabel: LocalizationService.instance.t('Merge'),
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -821,7 +824,7 @@ class _GitGraphViewState extends State<GitGraphView> {
             'Merge stopped by conflicts in:\n${conflicts.take(6).join('\n')}'
             '${conflicts.length > 6 ? '\n...' : ''}\n\n'
             'Resolve them in the Staging tab, then click "Continue merge".',
-            title: 'Merge conflicts',
+            title: LocalizationService.instance.t('Merge conflicts'),
           );
           return;
         }
@@ -835,7 +838,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         AppPopup.error(
           context,
           _gitErrorSummary(merge),
-          title: 'Merge failed (aborted)',
+          title: LocalizationService.instance.t('Merge failed (aborted)'),
         );
         return;
       }
@@ -862,12 +865,12 @@ class _GitGraphViewState extends State<GitGraphView> {
 
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Confirm rebase',
+      title: LocalizationService.instance.t('Confirm rebase'),
       message:
           'Rebase branch "${selection.source}" onto "${selection.target}"?\n\n'
           'This rewrites commit hashes on "${selection.source}" and may change '
           'your working tree. Make sure you have a backup before continuing.',
-      confirmLabel: 'Rebase',
+      confirmLabel: LocalizationService.instance.t('Rebase'),
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -902,7 +905,7 @@ class _GitGraphViewState extends State<GitGraphView> {
             'Rebase stopped by conflicts in:\n${conflicts.take(6).join('\n')}'
             '${conflicts.length > 6 ? '\n...' : ''}\n\n'
             'Resolve them in the Staging tab, then click "Continue rebase".',
-            title: 'Rebase conflicts',
+            title: LocalizationService.instance.t('Rebase conflicts'),
           );
           return;
         }
@@ -916,7 +919,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         AppPopup.error(
           context,
           _gitErrorSummary(rebase),
-          title: 'Rebase failed (aborted)',
+          title: LocalizationService.instance.t('Rebase failed (aborted)'),
         );
         return;
       }
@@ -960,14 +963,14 @@ class _GitGraphViewState extends State<GitGraphView> {
         .join('\n');
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Confirm cherry-pick',
+      title: LocalizationService.instance.t('Confirm cherry-pick'),
       message:
           '${needSwitch ? 'Switch to "${request.branch}" and cherry-pick' : 'Cherry-pick'} '
           '${commits.length} commit(s)?\n\n'
           '$preview${commits.length > 6 ? '\n...' : ''}\n\n'
           '${needSwitch ? 'Your working tree will be updated by the checkout. ' : ''}'
           'New commits will be created on "${needSwitch ? request.branch : current}".',
-      confirmLabel: 'Cherry pick',
+      confirmLabel: LocalizationService.instance.t('Cherry pick'),
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -1012,7 +1015,7 @@ class _GitGraphViewState extends State<GitGraphView> {
             '${conflicts.length > 6 ? '\n...' : ''}\n\n'
             'Resolve them in the Staging tab, then click '
             '"Continue cherry-pick".',
-            title: 'Cherry-pick conflicts',
+            title: LocalizationService.instance.t('Cherry-pick conflicts'),
           );
           return;
         }
@@ -1026,7 +1029,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         AppPopup.error(
           context,
           _gitErrorSummary(result),
-          title: 'Cherry-pick failed (aborted)',
+          title: LocalizationService.instance.t('Cherry-pick failed (aborted)'),
         );
         return;
       }
@@ -1078,12 +1081,12 @@ class _GitGraphViewState extends State<GitGraphView> {
     if (!isHead) {
       final bool confirmed = await AppPopup.confirm(
         context,
-        title: 'Confirm message edit',
+        title: LocalizationService.instance.t('Confirm message edit'),
         message:
             'Editing the message of ${node.shortHash} rewrites that commit and '
             'every commit above it on the current branch.\n\n'
             'Commit hashes will change. Continue?',
-        confirmLabel: 'Edit',
+        confirmLabel: LocalizationService.instance.t('Edit'),
         destructive: true,
       );
       if (!confirmed || !mounted) return;
@@ -1092,7 +1095,7 @@ class _GitGraphViewState extends State<GitGraphView> {
     setState(() => _branchOperationBusy = true);
     Directory? tmp;
     try {
-      tmp = await Directory.systemTemp.createTemp('commitree_msg_');
+      tmp = await AppPaths.createTempDir('commitree_msg');
       final File msgFile = File('${tmp.path}${Platform.pathSeparator}msg');
       await msgFile.writeAsString('$trimmed\n', flush: true);
 
@@ -1116,7 +1119,7 @@ class _GitGraphViewState extends State<GitGraphView> {
           AppPopup.error(
             context,
             _gitErrorSummary(amend),
-            title: 'Unable to edit commit message',
+            title: LocalizationService.instance.t('Unable to edit commit message'),
           );
           return;
         }
@@ -1144,7 +1147,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         AppPopup.warning(
           context,
           'This range contains merge commits; rewording it is not supported yet.',
-          title: 'Cannot edit message',
+          title: LocalizationService.instance.t('Cannot edit message'),
         );
         return;
       }
@@ -1208,7 +1211,7 @@ class _GitGraphViewState extends State<GitGraphView> {
             'Rewording stopped by conflicts in:\n${conflicts.take(6).join('\n')}'
             '${conflicts.length > 6 ? '\n...' : ''}\n\n'
             'Resolve them in the Staging tab, then click "Continue rebase".',
-            title: 'Rebase conflicts',
+            title: LocalizationService.instance.t('Rebase conflicts'),
           );
           return;
         }
@@ -1222,7 +1225,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         AppPopup.error(
           context,
           _gitErrorSummary(reword),
-          title: 'Unable to edit commit message',
+          title: LocalizationService.instance.t('Unable to edit commit message'),
         );
         return;
       }
@@ -1258,14 +1261,14 @@ class _GitGraphViewState extends State<GitGraphView> {
 
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Confirm interactive rebase',
+      title: LocalizationService.instance.t('Confirm interactive rebase'),
       message:
           'Rewrite ${plan.steps.length} commit(s) on "${plan.branch}" '
           'above ${plan.baseLabel}?\n\n'
           '${plan.summary}\n\n'
           'Commit hashes on "${plan.branch}" will be rewritten. '
           'This cannot be undone except through the reflog.',
-      confirmLabel: 'Rebase',
+      confirmLabel: LocalizationService.instance.t('Rebase'),
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -1273,7 +1276,7 @@ class _GitGraphViewState extends State<GitGraphView> {
     setState(() => _branchOperationBusy = true);
     Directory? tmp;
     try {
-      tmp = await Directory.systemTemp.createTemp('commitree_rebase_');
+      tmp = await AppPaths.createTempDir('commitree_rebase');
       final File todo = File('${tmp.path}${Platform.pathSeparator}todo');
       await todo.writeAsString(plan.toTodo(), flush: true);
 
@@ -1301,7 +1304,7 @@ class _GitGraphViewState extends State<GitGraphView> {
             'Rebase stopped by conflicts in:\n${conflicts.take(6).join('\n')}'
             '${conflicts.length > 6 ? '\n...' : ''}\n\n'
             'Resolve them in the Staging tab, then click "Continue rebase".',
-            title: 'Rebase conflicts',
+            title: LocalizationService.instance.t('Rebase conflicts'),
           );
           return;
         }
@@ -1315,7 +1318,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         AppPopup.error(
           context,
           _gitErrorSummary(result),
-          title: 'Interactive rebase failed (aborted)',
+          title: LocalizationService.instance.t('Interactive rebase failed (aborted)'),
         );
         return;
       }
@@ -1383,7 +1386,7 @@ class _GitGraphViewState extends State<GitGraphView> {
       RepoWatcher.instance.refresh();
       if (!mounted) return;
       if (result.exitCode != 0) {
-        AppPopup.error(context, _gitErrorSummary(result), title: 'Tag failed');
+        AppPopup.error(context, _gitErrorSummary(result), title: LocalizationService.instance.t('Tag failed'));
         return;
       }
       AppPopup.info(
@@ -1399,26 +1402,21 @@ class _GitGraphViewState extends State<GitGraphView> {
     }
   }
 
-  Future<void> _deleteTag(String tag) async {
+  Future<void> _deleteTags(GitGraphNode node) async {
     if (_branchOperationBusy) return;
     final String? root = RepoWatcher.instance.rootPath;
     if (root == null) return;
 
-    final bool confirmed = await AppPopup.confirm(
+    final List<String>? picked = await DeleteTagsDialog.show(
       context,
-      title: 'Delete tag',
-      message:
-          'Delete tag "$tag"?\n\nThe commit itself is kept; only the tag '
-          'reference is removed.',
-      confirmLabel: 'Delete',
-      destructive: true,
+      tags: node.tags,
     );
-    if (!confirmed || !mounted) return;
+    if (picked == null || picked.isEmpty || !mounted) return;
 
     setState(() => _branchOperationBusy = true);
     try {
       final ProcessResult result = await GitExec.run(
-        <String>['-C', root, 'tag', '-d', tag],
+        <String>['-C', root, 'tag', '-d', ...picked],
         stdoutEncoding: utf8,
         stderrEncoding: utf8,
       );
@@ -1428,11 +1426,14 @@ class _GitGraphViewState extends State<GitGraphView> {
         AppPopup.error(
           context,
           _gitErrorSummary(result),
-          title: 'Unable to delete tag',
+          title: LocalizationService.instance.t('Unable to delete tag'),
         );
         return;
       }
-      AppPopup.info(context, 'Deleted tag $tag');
+      AppPopup.info(
+        context,
+        _t('Deleted tags: {tags}', <String, Object?>{'tags': picked.join(', ')}),
+      );
     } on ProcessException {
       if (mounted) AppPopup.error(context, 'Git is not available');
     } finally {
@@ -1462,13 +1463,13 @@ class _GitGraphViewState extends State<GitGraphView> {
 
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Confirm branch move',
+      title: LocalizationService.instance.t('Confirm branch move'),
       message:
           'Force ${movingCurrent ? 'the current branch' : 'branch'} "$branch" '
           'to point at "${node.shortHash}" (${node.subject})?\n\n'
           'Commits currently unique to "$branch" may become unreachable. '
           'This cannot be undone.',
-      confirmLabel: 'Move',
+      confirmLabel: LocalizationService.instance.t('Move'),
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -1491,7 +1492,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         AppPopup.error(
           context,
           _firstGitLine(result),
-          title: 'Move branch failed',
+          title: LocalizationService.instance.t('Move branch failed'),
         );
         return;
       }
@@ -1519,7 +1520,7 @@ class _GitGraphViewState extends State<GitGraphView> {
       message:
           '${mode.label} reset the current branch to "${node.shortHash}" '
           '(${node.subject})?\n\n$warning',
-      confirmLabel: 'Reset',
+      confirmLabel: LocalizationService.instance.t('Reset'),
       destructive: mode == ResetMode.hard,
     );
     if (!confirmed || !mounted) return;
@@ -1537,7 +1538,7 @@ class _GitGraphViewState extends State<GitGraphView> {
       RepoWatcher.instance.refresh();
       if (!mounted) return;
       if (result.exitCode != 0) {
-        AppPopup.error(context, _firstGitLine(result), title: 'Reset failed');
+        AppPopup.error(context, _firstGitLine(result), title: LocalizationService.instance.t('Reset failed'));
         return;
       }
       _syncSelection(null);
@@ -1553,12 +1554,12 @@ class _GitGraphViewState extends State<GitGraphView> {
     if (_branchOperationBusy) return;
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Confirm revert',
+      title: LocalizationService.instance.t('Confirm revert'),
       message:
           'Revert "${node.shortHash}" (${node.subject})?\n\n'
           'A new commit will be created on the current branch that undoes '
           'this commit. History is preserved.',
-      confirmLabel: 'Revert',
+      confirmLabel: LocalizationService.instance.t('Revert'),
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -1584,7 +1585,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         AppPopup.error(
           context,
           _firstGitLine(result),
-          title: 'Revert failed (aborted)',
+          title: LocalizationService.instance.t('Revert failed (aborted)'),
         );
         return;
       }
@@ -1624,7 +1625,7 @@ class _GitGraphViewState extends State<GitGraphView> {
       RepoWatcher.instance.refresh();
       if (!mounted) return;
       if (result.exitCode != 0) {
-        AppPopup.error(context, _firstGitLine(result), title: 'Amend failed');
+        AppPopup.error(context, _firstGitLine(result), title: LocalizationService.instance.t('Amend failed'));
         return;
       }
       AppPopup.info(context, 'Amended the last commit');
@@ -1641,11 +1642,11 @@ class _GitGraphViewState extends State<GitGraphView> {
     if (!mounted) return false;
     final bool abort = await AppPopup.confirm(
       context,
-      title: 'Unfinished Git operation',
+      title: LocalizationService.instance.t('Unfinished Git operation'),
       message:
-          'The repository has an unfinished operation '
-          '($abortCommand).\n\nAbort it before continuing?',
-      confirmLabel: 'Abort',
+          '${_t('The repository has an unfinished operation')} '
+          '($abortCommand).\n\n${_t('Abort it before continuing?')}',
+      confirmLabel: LocalizationService.instance.t('Abort'),
       destructive: true,
     );
     if (!abort || !mounted) return false;
@@ -1675,7 +1676,7 @@ class _GitGraphViewState extends State<GitGraphView> {
         message.contains('revert is in progress');
 
     if (!isConflictState) {
-      AppPopup.error(context, message, title: 'Checkout failed');
+      AppPopup.error(context, message, title: LocalizationService.instance.t('Checkout failed'));
       return;
     }
 
@@ -1686,14 +1687,14 @@ class _GitGraphViewState extends State<GitGraphView> {
         : '$message\n\nThe repository has an unfinished operation. Abort it to get back to a clean state?';
     final bool abort = await AppPopup.confirm(
       context,
-      title: 'Unfinished Git operation',
+      title: LocalizationService.instance.t('Unfinished Git operation'),
       message: recovery,
-      confirmLabel: 'Abort',
+      confirmLabel: LocalizationService.instance.t('Abort'),
       destructive: true,
     );
     if (!abort || abortCommand == null || !mounted) {
       if (!abort && mounted) {
-        AppPopup.error(context, message, title: 'Checkout failed');
+        AppPopup.error(context, message, title: LocalizationService.instance.t('Checkout failed'));
       }
       return;
     }
@@ -2436,7 +2437,7 @@ class _LocateButtonState extends State<_LocateButton> {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'Locate latest main commit',
+      message: LocalizationService.instance.t('Locate latest main commit'),
       waitDuration: const Duration(milliseconds: 500),
       child: MouseRegion(
         cursor: SystemMouseCursors.basic,

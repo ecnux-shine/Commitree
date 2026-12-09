@@ -203,22 +203,8 @@ Win32Window::MessageHandler(HWND hwnd,
         // Size and position the child window.
         MoveWindow(child_content_, rect.left, rect.top, rect.right - rect.left,
                    rect.bottom - rect.top, TRUE);
-        // MoveWindow only changes geometry and does not make Flutter repaint.
-        // When the window is resized right after being shown, the stale blank
-        // surface stays visible until the window is occluded. Force the child
-        // window to repaint synchronously to avoid a white startup frame.
-        InvalidateRect(child_content_, nullptr, FALSE);
-        UpdateWindow(child_content_);
       }
       return 0;
-    }
-
-    case WM_SHOWWINDOW: {
-      if (child_content_ != nullptr) {
-        InvalidateRect(child_content_, nullptr, FALSE);
-        UpdateWindow(child_content_);
-      }
-      break;
     }
 
     case WM_ACTIVATE:

@@ -76,8 +76,7 @@ class _ResetDialogState extends State<ResetDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'Reset',
+              Text(LocalizationService.instance.t('Reset'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -85,16 +84,14 @@ class _ResetDialogState extends State<ResetDialog> {
                 ),
               ),
               SizedBox(height: 4),
-              Text(
-                'Pick a commit on the current branch and a reset mode.',
+              Text(LocalizationService.instance.t('Pick a commit on the current branch and a reset mode.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: ThemeService.instance.palette.value.muted,
                 ),
               ),
               SizedBox(height: 14),
-              Text(
-                'Commit',
+              Text(LocalizationService.instance.t('Commit'),
                 style: TextStyle(
                   fontSize: 11,
                   color: ThemeService.instance.palette.value.muted,
@@ -117,8 +114,7 @@ class _ResetDialogState extends State<ResetDialog> {
                 ),
               ),
               SizedBox(height: 14),
-              Text(
-                'Mode',
+              Text(LocalizationService.instance.t('Mode'),
                 style: TextStyle(
                   fontSize: 11,
                   color: ThemeService.instance.palette.value.muted,

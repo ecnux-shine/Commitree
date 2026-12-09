@@ -76,8 +76,7 @@ class _CommitAmendDialogState extends State<CommitAmendDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'Amend last commit',
+              Text(LocalizationService.instance.t('Amend last commit'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -85,8 +84,7 @@ class _CommitAmendDialogState extends State<CommitAmendDialog> {
                 ),
               ),
               SizedBox(height: 4),
-              Text(
-                'The message below is taken from the previous commit.',
+              Text(LocalizationService.instance.t('The message below is taken from the previous commit.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: ThemeService.instance.palette.value.muted,
@@ -152,7 +150,7 @@ class _CommitAmendDialogState extends State<CommitAmendDialog> {
                       ignoring: !_canSubmit,
                       child: HoverButton(
                         onPress: _submit,
-                        text: 'Amend',
+                        text: LocalizationService.instance.t('Amend'),
                         width: 76,
                         height: 30,
                         radius: 6,

@@ -141,8 +141,7 @@ class _CloneRepositoryDialogState extends State<_CloneRepositoryDialog> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Clone Repository',
+                    child: Text(LocalizationService.instance.t('Clone Repository'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -165,8 +164,7 @@ class _CloneRepositoryDialogState extends State<_CloneRepositoryDialog> {
                 ],
               ),
               SizedBox(height: 4),
-              Text(
-                'Clone a remote repository into a new folder.',
+              Text(LocalizationService.instance.t('Clone a remote repository into a new folder.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: ThemeService.instance.palette.value.muted,
@@ -263,8 +261,7 @@ class _CloneRepositoryDialogState extends State<_CloneRepositoryDialog> {
                   SizedBox(width: 9),
                   GestureDetector(
                     onTap: () => setState(() => _customRemote = !_customRemote),
-                    child: Text(
-                      'Use a custom remote name',
+                    child: Text(LocalizationService.instance.t('Use a custom remote name'),
                       style: TextStyle(
                         fontSize: 12,
                         color: ThemeService.instance.palette.value.text,
@@ -332,7 +329,7 @@ class _CloneRepositoryDialogState extends State<_CloneRepositoryDialog> {
                         height: 30,
                         child: HoverTextButton(
                           onPress: _submit,
-                          str: 'Clone',
+                          str: LocalizationService.instance.t('Clone'),
                           height: 30,
                           background:
                               ThemeService.instance.palette.value.accent,

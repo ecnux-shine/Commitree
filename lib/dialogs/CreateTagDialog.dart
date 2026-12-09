@@ -90,8 +90,7 @@ class _CreateTagDialogState extends State<CreateTagDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'New tag',
+              Text(LocalizationService.instance.t('New tag'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -113,7 +112,7 @@ class _CreateTagDialogState extends State<CreateTagDialog> {
                 controller: _nameController,
                 autofocus: true,
                 height: 38,
-                hintText: 'Tag name',
+                hintText: LocalizationService.instance.t('Tag name'),
                 hintStyle: TextStyle(
                   fontSize: 12.5,
                   color: ThemeService.instance.palette.value.muted,
@@ -167,8 +166,7 @@ class _CreateTagDialogState extends State<CreateTagDialog> {
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() => _withMessage = !_withMessage),
-                    child: Text(
-                      'Add a message',
+                    child: Text(LocalizationService.instance.t('Add a message'),
                       style: TextStyle(
                         fontSize: 12,
                         color: _withMessage
@@ -190,7 +188,7 @@ class _CreateTagDialogState extends State<CreateTagDialog> {
                   keyboardType: TextInputType.multiline,
                   textInputAction: TextInputAction.newline,
                   textAlignVertical: TextAlignVertical.top,
-                  hintText: 'Tag message',
+                  hintText: LocalizationService.instance.t('Tag message'),
                   hintStyle: TextStyle(
                     fontSize: 12,
                     color: ThemeService.instance.palette.value.muted,

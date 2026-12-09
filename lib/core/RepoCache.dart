@@ -3,24 +3,13 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 
+import 'AppPaths.dart';
+
 class RepoCache {
   RepoCache._();
 
   static const int _version = 7;
   static const Duration _maxAge = Duration(seconds: 30);
-
-  static Directory _toolRoot() {
-    Directory directory = File(Platform.resolvedExecutable).parent;
-    for (int i = 0; i < 8; i++) {
-      if (File('${directory.path}/pubspec.yaml').existsSync()) {
-        return directory;
-      }
-      final Directory parent = directory.parent;
-      if (parent.path == directory.path) break;
-      directory = parent;
-    }
-    return File(Platform.resolvedExecutable).parent;
-  }
 
   static String _keyFor(String rootPath) {
     return sha256
@@ -28,8 +17,7 @@ class RepoCache {
         .toString();
   }
 
-  static Directory cacheRoot() =>
-      Directory('${_toolRoot().path}${Platform.pathSeparator}.tmp');
+  static Directory cacheRoot() => AppPaths.cacheDir();
 
   static Directory projectCacheDir(String rootPath) {
     return Directory(

@@ -101,8 +101,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(
-                            'Update available',
+                          Text(LocalizationService.instance.t('Update available'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,

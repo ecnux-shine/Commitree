@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../core/AboutInfo.dart';
 import '../core/AppPopup.dart';
@@ -13,7 +14,6 @@ import '../core/Fonts.dart';
 import '../core/GitExec.dart';
 import '../core/Localization.dart';
 import '../core/ThemeService.dart';
-import '../menu/CheckButtonGroup.dart';
 import '../menu/DivLine.dart';
 import '../menu/MenuButton.dart';
 import '../menu/ToolButton.dart';
@@ -517,128 +517,101 @@ class _SettingsDialogState extends State<SettingsDialog> {
         ? _draftTheme
         : 'Light';
     final List<String> extensions = _draftExtensions;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(26, 22, 26, 26),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Text(
-            _t('Options'),
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: _text,
-            ),
-          ),
-          SizedBox(height: 20),
-          _SettingRow(
-            label: _t('Language'),
-            hint: _t('Interface language'),
-            child: _MenuField(
-              value: _draftLanguage,
-              menu: ToolsMenu(
-                width: 240,
-                maxHeight: 240,
-                children: <Widget>[
-                  for (final String option
-                      in LocalizationService.instance.languageNames)
-                    ToolButton(
-                      onPress: () => setState(() => _draftLanguage = option),
-                      text: option,
-                      height: 34,
-                      fontSize: 12.5,
-                    ),
-                ],
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints viewport) {
+        // Leave room for the title and the two settings above the plugin list
+        final double maxListHeight = (viewport.maxHeight - 280).clamp(
+          90.0,
+          420.0,
+        );
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(26, 22, 26, 26),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                _t('Options'),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: _text,
+                ),
               ),
-            ),
-          ),
-          _SettingRow(
-            label: _t('Theme'),
-            hint: _t('Also synced with the Theme menu'),
-            action: HoverButton(
-              onPress: _pickTheme,
-              text: _t('Upload'),
-              svgPath: 'res/icons/add.svg',
-              svgWidth: 12,
-              svgHeight: 12,
-              spacing: 6,
-              width: 92,
-              height: 34,
-              radius: 6,
-              fontSize: 11.5,
-              fontColor: _text,
-              hoverFontColor: _accent,
-              background: _p.surface,
-              hoverBackground: _p.hover,
-              border: Border.all(color: _border),
-              cursor: SystemMouseCursors.basic,
-            ),
-            child: _MenuField(
-              value: themeValue,
-              menu: ToolsMenu(
-                width: 240,
-                maxHeight: 240,
-                children: <Widget>[
-                  for (final String option in themes)
-                    ToolButton(
-                      onPress: () => setState(() => _draftTheme = option),
-                      text: option,
-                      height: 34,
-                      fontSize: 12.5,
-                    ),
-                  const DivLine(),
-                  ToolButton(
-                    onPress: _pickTheme,
-                    text: _t('+ Upload theme'),
-                    height: 34,
-                    fontSize: 12.5,
-                    fontColor: _accent,
-                    hoverFontColor: _accent,
-                  ),
-                ],
-              ),
-            ),
-          ),
-          _SettingRow(
-            label: _t('Extensions'),
-            hint: _t('Extension set used by the workspace'),
-            stack: true,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: _p.surfaceAlt,
-                      borderRadius: BorderRadius.circular(7),
-                      border: Border.all(color: _border),
-                    ),
-                    child: extensions.isEmpty
-                        ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            child: Text(
-                              _t('No extensions installed'),
-                              style: TextStyle(fontSize: 12, color: _muted),
-                            ),
-                          )
-                        : Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 3),
-                            child: CheckButtonGroup(
-                              textList: extensions,
-                              selected: <int>[
-                                for (int i = 0; i < extensions.length; i++) i,
-                              ],
-                              height: 32,
-                              fontSize: 12.5,
-                            ),
-                          ),
+              SizedBox(height: 20),
+              _SettingRow(
+                label: _t('Language'),
+                hint: _t('Interface language'),
+                child: _MenuField(
+                  value: _draftLanguage,
+                  menu: ToolsMenu(
+                    width: 240,
+                    maxHeight: 240,
+                    children: <Widget>[
+                      for (final String option
+                          in LocalizationService.instance.languageNames)
+                        ToolButton(
+                          onPress: () =>
+                              setState(() => _draftLanguage = option),
+                          text: option,
+                          height: 34,
+                          fontSize: 12.5,
+                        ),
+                    ],
                   ),
                 ),
-                SizedBox(width: 10),
-                HoverButton(
+              ),
+              _SettingRow(
+                label: _t('Theme'),
+                hint: _t('Also synced with the Theme menu'),
+                action: HoverButton(
+                  onPress: _pickTheme,
+                  text: _t('Upload'),
+                  svgPath: 'res/icons/add.svg',
+                  svgWidth: 12,
+                  svgHeight: 12,
+                  spacing: 6,
+                  width: 92,
+                  height: 34,
+                  radius: 6,
+                  fontSize: 11.5,
+                  fontColor: _text,
+                  hoverFontColor: _accent,
+                  background: _p.surface,
+                  hoverBackground: _p.hover,
+                  border: Border.all(color: _border),
+                  cursor: SystemMouseCursors.basic,
+                ),
+                child: _MenuField(
+                  value: themeValue,
+                  menu: ToolsMenu(
+                    width: 240,
+                    maxHeight: 240,
+                    children: <Widget>[
+                      for (final String option in themes)
+                        ToolButton(
+                          onPress: () => setState(() => _draftTheme = option),
+                          text: option,
+                          height: 34,
+                          fontSize: 12.5,
+                        ),
+                      const DivLine(),
+                      ToolButton(
+                        onPress: _pickTheme,
+                        text: _t('+ Upload theme'),
+                        height: 34,
+                        fontSize: 12.5,
+                        fontColor: _accent,
+                        hoverFontColor: _accent,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              _SettingRow(
+                label: _t('Plugins'),
+                hint: _t('Plugin set used by the workspace'),
+                stack: true,
+                action: HoverButton(
                   onPress: _pickExtensions,
                   text: _t('Upload'),
                   svgPath: 'res/icons/add.svg',
@@ -658,12 +631,70 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   border: Border.all(color: _border),
                   cursor: SystemMouseCursors.basic,
                 ),
-              ],
-            ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: maxListHeight),
+                  child: SingleChildScrollView(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: _p.surfaceAlt,
+                        borderRadius: BorderRadius.circular(7),
+                        border: Border.all(color: _border),
+                      ),
+                      child: extensions.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
+                              child: Text(
+                                _t('No plugins installed'),
+                                style: TextStyle(fontSize: 12, color: _muted),
+                              ),
+                            )
+                          : Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 3),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: <Widget>[
+                                  for (final String name in extensions)
+                                    _PluginRow(
+                                      name: name,
+                                      onRemove: () => _removeExtension(name),
+                                    ),
+                                ],
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
+  }
+
+  Future<void> _removeExtension(String name) async {
+    final bool confirmed = await AppPopup.confirm(
+      context,
+      title: _t('Remove'),
+      message: LocalizationService.instance.t('Remove {name}?', <String, Object?>{
+        'name': name,
+      }),
+      confirmLabel: _t('Remove'),
+      warning: true,
+    );
+    if (!confirmed || !mounted) return;
+    await AssetStore.instance.removeExtension(name);
+    await LocalizationService.instance.load(notify: false);
+    if (!mounted) return;
+    setState(() {
+      _draftExtensions = List<String>.of(AssetStore.instance.extensions.value);
+      if (!LocalizationService.instance.languageNames.contains(_draftLanguage)) {
+        _draftLanguage = 'English';
+      }
+    });
   }
 
   Future<void> _pickTheme() async {
@@ -674,10 +705,17 @@ class _SettingsDialogState extends State<SettingsDialog> {
     );
     final String? path = picked?.path;
     if (path == null) return;
-    final String name = await AssetStore.instance.importTheme(
-      path,
-      picked!.name,
-    );
+    final String name;
+    try {
+      name = await AssetStore.instance.importTheme(path, picked!.name);
+    } catch (_) {
+      if (!mounted) return;
+      await AppPopup.error(
+        context,
+        LocalizationService.instance.t('Unable to load this file.'),
+      );
+      return;
+    }
     if (!mounted) return;
     setState(() => _draftTheme = name);
   }
@@ -687,11 +725,25 @@ class _SettingsDialogState extends State<SettingsDialog> {
       dialogTitle: 'Select extensions',
     );
     if (picked.isEmpty) return;
+    bool failed = false;
     for (final PlatformFile file in picked) {
       final String? path = file.path;
       if (path == null || file.name.trim().isEmpty) continue;
-      await AssetStore.instance.importExtension(path, file.name);
+      try {
+        await AssetStore.instance.importExtension(path, file.name);
+      } catch (_) {
+        failed = true;
+      }
     }
+    if (!mounted) return;
+    if (failed) {
+      await AppPopup.error(
+        context,
+        LocalizationService.instance.t('Unable to load this file.'),
+      );
+      if (!mounted) return;
+    }
+    await LocalizationService.instance.load(notify: false);
     if (!mounted) return;
     setState(() {
       _draftExtensions = List<String>.of(AssetStore.instance.extensions.value);
@@ -748,7 +800,9 @@ class _SettingsDialogState extends State<SettingsDialog> {
                         ),
                         decoration: InputDecoration(
                           isDense: true,
-                          hintText: 'Path to git executable',
+                          hintText: LocalizationService.instance.t(
+                            'Path to git executable',
+                          ),
                           hintStyle: TextStyle(fontSize: 12, color: _muted),
                           filled: true,
                           fillColor: _p.surfaceAlt,
@@ -947,7 +1001,11 @@ class _SettingsDialogState extends State<SettingsDialog> {
                   fontSize: 11.5,
                   color: _identityError
                       ? ThemeService.instance.palette.value.danger
-                      : ThemeService.instance.palette.value.onTint(ThemeService.instance.palette.value.onTint(const Color(0xFF2EA043))),
+                      : ThemeService.instance.palette.value.onTint(
+                          ThemeService.instance.palette.value.onTint(
+                            const Color(0xFF2EA043),
+                          ),
+                        ),
                 ),
               ),
             ),
@@ -1043,7 +1101,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
           SizedBox(height: 4),
           Center(
             child: Text(
-              'A visual Git desktop tool',
+              LocalizationService.instance.t('A visual Git desktop tool'),
               style: TextStyle(fontSize: 11.5, color: _muted),
             ),
           ),
@@ -1178,8 +1236,7 @@ class _SettingsDialogState extends State<SettingsDialog> {
       } else {
         await Process.start('xdg-open', <String>[url]);
       }
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 }
 
@@ -1223,7 +1280,20 @@ class _SettingRow extends StatelessWidget {
       child: stack
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[labelBlock, SizedBox(height: 8), child],
+              children: <Widget>[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Expanded(child: labelBlock),
+                    if (action != null) ...<Widget>[
+                      SizedBox(width: 24),
+                      action!,
+                    ],
+                  ],
+                ),
+                SizedBox(height: 8),
+                child,
+              ],
             )
           : Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1331,6 +1401,71 @@ class _NavTileState extends State<_NavTile> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PluginRow extends StatefulWidget {
+  const _PluginRow({required this.name, required this.onRemove});
+
+  final String name;
+  final VoidCallback onRemove;
+
+  @override
+  State<_PluginRow> createState() => _PluginRowState();
+}
+
+class _PluginRowState extends State<_PluginRow> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = ThemeService.instance.palette.value;
+    return MouseRegion(
+      cursor: SystemMouseCursors.basic,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Container(
+        height: 32,
+        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+        padding: const EdgeInsets.only(left: 8, right: 2),
+        decoration: BoxDecoration(
+          color: _hovered ? p.hover : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Row(
+          children: <Widget>[
+            SvgPicture.asset(
+              'res/icons/check.svg',
+              width: 13,
+              height: 13,
+              colorFilter: ColorFilter.mode(p.accent, BlendMode.srcIn),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                widget.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12.5, color: p.text),
+              ),
+            ),
+            HoverIconButton(
+              onPress: widget.onRemove,
+              width: 26,
+              height: 26,
+              svgWidth: 11,
+              svgHeight: 11,
+              radius: 5,
+              svgPath: 'res/icons/close.svg',
+              svgColor: _hovered ? p.muted : Colors.transparent,
+              hoverSvgColor: Colors.white,
+              hoverBackground: p.danger,
+              cursor: SystemMouseCursors.basic,
+            ),
+          ],
         ),
       ),
     );

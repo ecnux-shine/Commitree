@@ -11,6 +11,7 @@ import '../core/Fonts.dart';
 import '../widgets/HoverButton.dart';
 import '../core/TreeIcons.dart';
 import '../core/GitExec.dart';
+import '../core/Localization.dart';
 
 Future<void> showDiffDialog(
   BuildContext context, {
@@ -317,8 +318,7 @@ class _DiffDialogState extends State<_DiffDialog> {
         final String diff = snapshot.data ?? '';
         if (diff.trim().isEmpty) {
           return Center(
-            child: Text(
-              'No changes to display.',
+            child: Text(LocalizationService.instance.t('No changes to display.'),
               style: TextStyle(
                 fontSize: 12,
                 color: ThemeService.instance.palette.value.muted,
@@ -424,8 +424,7 @@ class _DiffDialogState extends State<_DiffDialog> {
 
     if (rows.isEmpty) {
       return Center(
-        child: Text(
-          'No changes to display.',
+        child: Text(LocalizationService.instance.t('No changes to display.'),
           style: TextStyle(
             fontSize: 12,
             color: ThemeService.instance.palette.value.muted,

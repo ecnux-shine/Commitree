@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../core/ThemeService.dart';
+import '../core/Localization.dart';
 
 class CloneProgress {
   final String message;
@@ -38,8 +39,7 @@ class CloneProgressDialog extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'Cloning repository',
+                    Text(LocalizationService.instance.t('Cloning repository'),
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w600,
@@ -73,8 +73,7 @@ class CloneProgressDialog extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            'This may take a while.',
+                          child: Text(LocalizationService.instance.t('This may take a while.'),
                             style: TextStyle(
                               fontSize: 10.5,
                               color: ThemeService.instance.palette.value.muted,

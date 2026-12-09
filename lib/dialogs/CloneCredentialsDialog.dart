@@ -84,8 +84,7 @@ class _CloneCredentialsDialogState extends State<_CloneCredentialsDialog> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'Authentication required',
+                    child: Text(LocalizationService.instance.t('Authentication required'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -116,8 +115,7 @@ class _CloneCredentialsDialogState extends State<_CloneCredentialsDialog> {
                 ),
               ),
               SizedBox(height: 16),
-              Text(
-                'Username',
+              Text(LocalizationService.instance.t('Username'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
@@ -132,8 +130,7 @@ class _CloneCredentialsDialogState extends State<_CloneCredentialsDialog> {
                 onChanged: (_) => setState(() {}),
               ),
               SizedBox(height: 12),
-              Text(
-                'Password / token',
+              Text(LocalizationService.instance.t('Password / token'),
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
@@ -183,7 +180,7 @@ class _CloneCredentialsDialogState extends State<_CloneCredentialsDialog> {
                         height: 30,
                         child: HoverTextButton(
                           onPress: _submit,
-                          str: 'Continue',
+                          str: LocalizationService.instance.t('Continue'),
                           height: 30,
                           background:
                               ThemeService.instance.palette.value.accent,

@@ -84,6 +84,14 @@ class _SubMenuButtonState extends State<SubMenuButton> {
   Color get _hoverFont => widget.hoverFontColor == Colors.black
       ? _palette.text
       : widget.hoverFontColor;
+
+  Color get _arrow => widget.arrowColor == Colors.black
+      ? _palette.text
+      : widget.arrowColor;
+
+  Color get _hoverArrow => widget.hoverArrowColor == Colors.black
+      ? _palette.text
+      : widget.hoverArrowColor;
   bool _isHovered = false;
   final LayerLink _layerLink = LayerLink();
   final Object _menuId = Object();
@@ -236,11 +244,7 @@ class _SubMenuButtonState extends State<SubMenuButton> {
                 t,
               );
               final Color textColor = hoverLerp(_font, _hoverFont, t);
-              final Color arrowColor = hoverLerp(
-                widget.arrowColor,
-                widget.hoverArrowColor,
-                t,
-              );
+              final Color arrowColor = hoverLerp(_arrow, _hoverArrow, t);
               return Row(
                 children: [
                   if (widget.icon != null) ...[

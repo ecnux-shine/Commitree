@@ -10,6 +10,7 @@ import 'package:kyroon_pty/kyroon_pty.dart';
 import 'package:xterm3/xterm.dart';
 
 import '../core/Fonts.dart';
+import '../core/Localization.dart';
 import '../core/ThemeService.dart';
 import '../widgets/HoverButton.dart';
 
@@ -579,7 +580,7 @@ class _TerminalPaneState extends State<TerminalPane>
           Padding(
             padding: const EdgeInsets.only(bottom: 2, left: 2, right: 2),
             child: Tooltip(
-              message: 'New terminal',
+              message: LocalizationService.instance.t('New terminal'),
               waitDuration: const Duration(milliseconds: 600),
               child: HoverIconButton(
                 onPress: _openSession,
@@ -598,7 +599,7 @@ class _TerminalPaneState extends State<TerminalPane>
           Padding(
             padding: const EdgeInsets.only(bottom: 2, left: 2, right: 8),
             child: Tooltip(
-              message: 'Toggle terminal',
+              message: LocalizationService.instance.t('Toggle terminal'),
               waitDuration: const Duration(milliseconds: 600),
               child: HoverIconButton(
                 onPress: () => widget.onToggle?.call(),
@@ -653,7 +654,7 @@ class _TerminalPaneState extends State<TerminalPane>
             alignment: Alignment.centerRight,
             child: HoverTextButton(
               onPress: () => _retry(session),
-              str: 'Retry',
+              str: LocalizationService.instance.t('Retry'),
               fontSize: 10.5,
               height: 22,
               padding: const EdgeInsets.symmetric(horizontal: 8),

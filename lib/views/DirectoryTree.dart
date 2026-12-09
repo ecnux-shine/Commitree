@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
 import '../core/AppSettings.dart';
+import '../core/Localization.dart';
 import '../core/ThemeService.dart';
 import '../dialogs/GitignoreDialog.dart';
 import '../dialogs/ImageViewerDialog.dart';
@@ -298,7 +299,7 @@ class _DirectoryTreeState extends State<DirectoryTree> {
     if (!mounted) return;
     final LoadingDialogHandle loading = await showLoadingDialog(
       context,
-      message: 'Loading .gitignore...',
+      message: LocalizationService.instance.t('Loading .gitignore...'),
     );
 
     late List<String> allFiles;
@@ -466,36 +467,36 @@ class _DirectoryTreeState extends State<DirectoryTree> {
     final List<Widget> items = <Widget>[
       if (!isRoot)
         _TreeMenuItem(
-          label: 'Rename',
+          label: LocalizationService.instance.t('Rename'),
           onTap: () => _renameNode(node, relativePath),
         ),
       if (!isRoot)
         _TreeMenuItem(
-          label: 'Delete',
+          label: LocalizationService.instance.t('Delete'),
           onTap: () => _deleteNode(node, relativePath),
         ),
       if (node.isFolder)
         _TreeMenuItem(
-          label: 'New file',
+          label: LocalizationService.instance.t('New file'),
           onTap: () => _createEntry(relativePath, isFolder: false),
         ),
       if (node.isFolder)
         _TreeMenuItem(
-          label: 'New folder',
+          label: LocalizationService.instance.t('New folder'),
           onTap: () => _createEntry(relativePath, isFolder: true),
         ),
       if (isRoot && !File(_absolutePath('.gitignore')).existsSync())
         _TreeMenuItem(
-          label: 'Create .gitignore',
+          label: LocalizationService.instance.t('Create .gitignore'),
           onTap: () => _createGitignore(),
         ),
       if (!node.isFolder)
         _TreeMenuItem(
-          label: 'Open with...',
+          label: LocalizationService.instance.t('Open with...'),
           onTap: () => _openWith(relativePath),
         ),
       _TreeMenuItem(
-        label: 'Show in Explorer',
+        label: LocalizationService.instance.t('Show in Explorer'),
         onTap: () {
           _hideContextMenu();
           FileOpen.revealInExplorer(_absolutePath(relativePath));
@@ -549,10 +550,10 @@ class _DirectoryTreeState extends State<DirectoryTree> {
     _hideContextMenu();
     final String? name = await NameInputDialog.show(
       context,
-      title: 'Rename',
-      hintText: 'New name',
+      title: LocalizationService.instance.t('Rename'),
+      hintText: LocalizationService.instance.t('New name'),
       initialText: node.name,
-      confirmLabel: 'Rename',
+      confirmLabel: LocalizationService.instance.t('Rename'),
     );
     if (name == null || !mounted || name == node.name) return;
     if (name.contains('/') ||
@@ -591,7 +592,7 @@ class _DirectoryTreeState extends State<DirectoryTree> {
       message: node.isFolder
           ? 'Delete "${node.name}" and everything inside it? This cannot be undone.'
           : 'Delete "${node.name}"? This cannot be undone.',
-      confirmLabel: 'Delete',
+      confirmLabel: LocalizationService.instance.t('Delete'),
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -617,7 +618,7 @@ class _DirectoryTreeState extends State<DirectoryTree> {
       context,
       title: isFolder ? 'New folder' : 'New file',
       hintText: isFolder ? 'Folder name' : 'File name',
-      confirmLabel: 'Create',
+      confirmLabel: LocalizationService.instance.t('Create'),
     );
     if (name == null || !mounted) return;
     if (name.contains('/') ||
@@ -708,12 +709,12 @@ class _DirectoryTreeState extends State<DirectoryTree> {
         if (!mounted) return;
         final bool open = await AppPopup.confirm(
           context,
-          title: 'Cannot open in Commitree',
+          title: LocalizationService.instance.t('Cannot open in Commitree'),
           message:
               '"$name" is a binary executable, so Commitree can\'t display it. '
               'Open its location in File Explorer instead?',
-          confirmLabel: 'Open in Explorer',
-          cancelLabel: 'Cancel',
+          confirmLabel: LocalizationService.instance.t('Open in Explorer'),
+          cancelLabel: LocalizationService.instance.t('Cancel'),
         );
         if (open) await FileOpen.revealInExplorer(absolutePath);
     }

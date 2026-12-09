@@ -40,6 +40,8 @@ class _HistoryViewState extends State<HistoryView> {
   void initState() {
     super.initState();
     RepoWatcher.instance.historyRevision.addListener(_onHistoryChanged);
+    ThemeService.instance.palette.addListener(_onLanguageChanged);
+    AppSettings.instance.language.addListener(_onLanguageChanged);
     RepoWatcher.instance.ensureStarted();
     _rootPath = RepoWatcher.instance.rootPath;
     _scrollController.addListener(_onScroll);
@@ -50,6 +52,8 @@ class _HistoryViewState extends State<HistoryView> {
   void dispose() {
     _reloadTimer?.cancel();
     RepoWatcher.instance.historyRevision.removeListener(_onHistoryChanged);
+    ThemeService.instance.palette.removeListener(_onLanguageChanged);
+    AppSettings.instance.language.removeListener(_onLanguageChanged);
     _scrollController.dispose();
     super.dispose();
   }
@@ -62,14 +66,6 @@ class _HistoryViewState extends State<HistoryView> {
     }
   }
 
-  @override
-  void reassemble() {
-    super.reassemble();
-    RepoWatcher.instance.removeListener(_onRepositoryChanged);
-    AppSettings.instance.language.removeListener(_onLanguageChanged);
-    ThemeService.instance.palette.removeListener(_onLanguageChanged);
-  }
-
   void _onHistoryChanged() {
     if (!mounted) return;
     _reloadTimer?.cancel();
@@ -78,11 +74,6 @@ class _HistoryViewState extends State<HistoryView> {
 
   void _onLanguageChanged() {
     if (mounted) setState(() {});
-  }
-
-  void _onRepositoryChanged() {
-    RepoWatcher.instance.removeListener(_onRepositoryChanged);
-    _onHistoryChanged();
   }
 
   Future<void> _reload() async {

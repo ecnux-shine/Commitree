@@ -353,8 +353,7 @@ class _InteractiveRebaseDialogState extends State<InteractiveRebaseDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'Interactive rebase',
+              Text(LocalizationService.instance.t('Interactive rebase'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -394,8 +393,7 @@ class _InteractiveRebaseDialogState extends State<InteractiveRebaseDialog> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Text(
-              'Branch',
+            Text(LocalizationService.instance.t('Branch'),
               style: TextStyle(
                 fontSize: 11,
                 color: ThemeService.instance.palette.value.muted,
@@ -473,15 +471,14 @@ class _InteractiveRebaseDialogState extends State<InteractiveRebaseDialog> {
             ),
             SizedBox(width: 8),
             Expanded(
-              child: Text(
-                'oldest first · drag to reorder',
+              child: Text(LocalizationService.instance.t('oldest first · drag to reorder'),
                 style: TextStyle(
                   fontSize: 10.5,
                   color: ThemeService.instance.palette.value.muted,
                 ),
               ),
             ),
-            _LinkText(label: 'Reset all', onTap: _resetPlan),
+            _LinkText(label: LocalizationService.instance.t('Reset all'), onTap: _resetPlan),
           ],
         ),
         SizedBox(height: 8),

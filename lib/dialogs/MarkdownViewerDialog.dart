@@ -354,8 +354,7 @@ class _MarkdownViewerDialogState extends State<_MarkdownViewerDialog> {
                                     }
                                     if (snapshot.hasError) {
                                       return Center(
-                                        child: Text(
-                                          'Unable to load this file.',
+                                        child: Text(LocalizationService.instance.t('Unable to load this file.'),
                                           style: TextStyle(
                                             fontSize: 12,
                                             color: ThemeService
@@ -438,7 +437,9 @@ class _MarkdownViewerDialogState extends State<_MarkdownViewerDialog> {
         ? ThemeService.instance.palette.value.muted
         : (_saveHover ? ThemeService.instance.palette.value.onTint(ThemeService.instance.palette.value.onTint(const Color(0xFF2EA043))) : const Color(0xFF4C8F62));
     return Tooltip(
-      message: enabled ? 'Save changes' : 'No changes to save',
+      message: enabled
+          ? LocalizationService.instance.t('Save changes')
+          : LocalizationService.instance.t('No changes to save'),
       waitDuration: const Duration(milliseconds: 500),
       child: MouseRegion(
         cursor: SystemMouseCursors.basic,
@@ -482,7 +483,9 @@ class _MarkdownViewerDialogState extends State<_MarkdownViewerDialog> {
         ? ThemeService.instance.palette.value.onTint(ThemeService.instance.palette.value.onTint(const Color(0xFF2EA043)))
         : ThemeService.instance.palette.value.muted;
     return Tooltip(
-      message: active ? 'Stop editing' : 'Edit file',
+      message: active
+          ? LocalizationService.instance.t('Stop editing')
+          : LocalizationService.instance.t('Edit file'),
       waitDuration: const Duration(milliseconds: 500),
       child: MouseRegion(
         cursor: SystemMouseCursors.basic,
@@ -1086,8 +1089,7 @@ class _MarkdownViewerDialogState extends State<_MarkdownViewerDialog> {
     final List<Widget> blocks = _buildBlocks(lines);
     if (blocks.isEmpty) {
       return Center(
-        child: Text(
-          'Empty file.',
+        child: Text(LocalizationService.instance.t('Empty file.'),
           style: TextStyle(
             fontSize: 12,
             color: ThemeService.instance.palette.value.muted,
@@ -1873,8 +1875,7 @@ class _SavePromptDialog extends StatelessWidget {
                   ),
                   SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      'Unsaved changes',
+                    child: Text(LocalizationService.instance.t('Unsaved changes'),
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w600,

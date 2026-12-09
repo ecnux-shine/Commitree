@@ -114,8 +114,7 @@ class _MoveBranchDialogState extends State<MoveBranchDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'Move branch pointer',
+              Text(LocalizationService.instance.t('Move branch pointer'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -123,8 +122,7 @@ class _MoveBranchDialogState extends State<MoveBranchDialog> {
                 ),
               ),
               SizedBox(height: 4),
-              Text(
-                'Force a local branch to point at the selected commit.',
+              Text(LocalizationService.instance.t('Force a local branch to point at the selected commit.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: ThemeService.instance.palette.value.muted,
@@ -154,8 +152,7 @@ class _MoveBranchDialogState extends State<MoveBranchDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      'Move to',
+                    Text(LocalizationService.instance.t('Move to'),
                       style: TextStyle(
                         fontSize: 11,
                         color: ThemeService.instance.palette.value.muted,
@@ -197,7 +194,7 @@ class _MoveBranchDialogState extends State<MoveBranchDialog> {
                       ignoring: !_canMove,
                       child: HoverButton(
                         onPress: () => Navigator.of(context).pop(_selected),
-                        text: 'Move',
+                        text: LocalizationService.instance.t('Move'),
                         width: 76,
                         height: 30,
                         radius: 6,

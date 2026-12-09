@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'RecentProjects.dart';
+import 'AppPaths.dart';
 
 class SessionState {
   SessionState._();
@@ -9,8 +9,9 @@ class SessionState {
   static final SessionState instance = SessionState._();
 
   static File _file() => File(
-    '${RecentProjects.toolRoot().path}${Platform.pathSeparator}.tmp'
-    '${Platform.pathSeparator}session.json',
+    <String>[AppPaths.cacheDir().path, 'session.json'].join(
+      Platform.pathSeparator,
+    ),
   );
 
   String? loadProject() {

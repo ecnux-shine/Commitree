@@ -197,8 +197,7 @@ class _RestoreDialogState extends State<RestoreDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'Restore',
+              Text(LocalizationService.instance.t('Restore'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -206,16 +205,14 @@ class _RestoreDialogState extends State<RestoreDialog> {
                 ),
               ),
               SizedBox(height: 4),
-              Text(
-                'Pick the files to restore.',
+              Text(LocalizationService.instance.t('Pick the files to restore.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: ThemeService.instance.palette.value.muted,
                 ),
               ),
               SizedBox(height: 10),
-              Text(
-                'git restore -- <paths>  ·  working tree changes are lost',
+              Text(LocalizationService.instance.t('git restore -- <paths>  ·  working tree changes are lost'),
                 style: TextStyle(
                   fontSize: 10.5,
                   color: ThemeService.instance.palette.value.muted,
@@ -226,8 +223,7 @@ class _RestoreDialogState extends State<RestoreDialog> {
               SizedBox(height: 12),
               Row(
                 children: <Widget>[
-                  Text(
-                    'Files',
+                  Text(LocalizationService.instance.t('Files'),
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -267,8 +263,7 @@ class _RestoreDialogState extends State<RestoreDialog> {
                 child: rows.isEmpty
                     ? Padding(
                         padding: EdgeInsets.symmetric(vertical: 24),
-                        child: Text(
-                          'No changes to restore',
+                        child: Text(LocalizationService.instance.t('No changes to restore'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12,

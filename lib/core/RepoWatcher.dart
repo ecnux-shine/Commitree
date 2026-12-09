@@ -25,6 +25,8 @@ class RepoWatcher extends ChangeNotifier {
 
   int get generation => _generation;
 
+  bool welcomeVisible = true;
+
   bool get hasGitRepository {
     final Directory? root = _root;
     if (root == null) return false;

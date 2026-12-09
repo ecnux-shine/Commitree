@@ -26,7 +26,7 @@ class AppPopup {
           left: 0,
           right: 0,
           child: IgnorePointer(
-            child: Center(child: _InfoPopup(message: message)),
+            child: Center(child: _InfoPopup(message: _translate(message))),
           ),
         );
       },
@@ -46,8 +46,8 @@ class AppPopup {
       context: context,
       builder: (BuildContext context) {
         return _PopupDialog(
-          title: title ?? LocalizationService.instance.t('Warning'),
-          message: message,
+          title: _translate(title ?? LocalizationService.instance.t('Warning')),
+          message: _translate(message),
           confirmLabel: LocalizationService.instance.t('OK'),
           destructive: true,
           showCancel: false,
@@ -65,8 +65,8 @@ class AppPopup {
       context: context,
       builder: (BuildContext context) {
         return _PopupDialog(
-          title: title ?? LocalizationService.instance.t('Warning'),
-          message: message,
+          title: _translate(title ?? LocalizationService.instance.t('Warning')),
+          message: _translate(message),
           confirmLabel: LocalizationService.instance.t('OK'),
           warning: true,
           showCancel: false,
@@ -88,11 +88,13 @@ class AppPopup {
       context: context,
       builder: (BuildContext context) {
         return _PopupDialog(
-          title: title,
-          message: message,
-          cancelLabel: cancelLabel ?? LocalizationService.instance.t('Cancel'),
-          confirmLabel:
-              confirmLabel ?? LocalizationService.instance.t('Confirm'),
+          title: _translate(title),
+          message: _translate(message),
+          cancelLabel:
+              _translate(cancelLabel ?? LocalizationService.instance.t('Cancel')),
+          confirmLabel: _translate(
+            confirmLabel ?? LocalizationService.instance.t('Confirm'),
+          ),
           destructive: destructive,
           warning: warning,
           showCancel: true,
@@ -110,10 +112,16 @@ class AppPopup {
   }) {
     return showDialog<int>(
       context: context,
-      builder: (BuildContext context) =>
-          _ChoiceDialog(title: title, message: message, options: options),
+      builder: (BuildContext context) => _ChoiceDialog(
+        title: _translate(title),
+        message: _translate(message),
+        options: options.map(_translate).toList(),
+      ),
     );
   }
+
+  static String _translate(String text) =>
+      LocalizationService.instance.t(text.trim());
 
   static void _removeInfoEntry() {
     _infoTimer?.cancel();

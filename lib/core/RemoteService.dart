@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../dialogs/AddRemoteDialog.dart';
 import '../dialogs/CloneCredentialsDialog.dart';
 import 'AppPopup.dart';
+import 'Localization.dart';
 import 'CloneService.dart';
 import 'PushSettings.dart';
 import 'RemoteOperationProgress.dart';
@@ -170,7 +171,7 @@ class RemoteService {
         AppPopup.error(
           context,
           CloneService.redactCloneOutput(CloneService.firstLine(add)),
-          title: 'Unable to add remote',
+          title: LocalizationService.instance.t('Unable to add remote'),
         );
         return;
       }
@@ -202,7 +203,7 @@ class RemoteService {
           context,
           'Remote "${request.name}" was added, but the first fetch failed://n'
           '$fetchError\n\nYou can retry with Fetch from the Remote menu.',
-          title: 'Fetch failed',
+          title: LocalizationService.instance.t('Fetch failed'),
         );
         return;
       }
@@ -272,7 +273,7 @@ class RemoteService {
           AppPopup.error(
             context,
             CloneService.redactCloneOutput(CloneService.firstLine(first)),
-            title: 'Fetch failed',
+            title: LocalizationService.instance.t('Fetch failed'),
           );
         }
         return;
@@ -306,7 +307,7 @@ class RemoteService {
         AppPopup.error(
           context,
           CloneService.redactCloneOutput(CloneService.firstLine(retry)),
-          title: 'Fetch failed',
+          title: LocalizationService.instance.t('Fetch failed'),
         );
         return;
       }
@@ -405,14 +406,14 @@ class RemoteService {
           'Pull stopped by conflicts in:\n${conflicts.take(6).join('\n')}'
           '${conflicts.length > 6 ? '\n...' : ''}\n\n'
           'Resolve them in the Staging tab, then commit the merge.',
-          title: 'Pull conflicts',
+          title: LocalizationService.instance.t('Pull conflicts'),
         );
         return;
       }
       AppPopup.error(
         context,
         CloneService.redactCloneOutput(CloneService.firstLine(result)),
-        title: 'Pull failed',
+        title: LocalizationService.instance.t('Pull failed'),
       );
     } on ProcessException {
       if (context.mounted) AppPopup.error(context, 'Git is not available');
@@ -485,7 +486,7 @@ class RemoteService {
           AppPopup.error(
             context,
             CloneService.redactCloneOutput(CloneService.firstLine(first)),
-            title: 'Push failed',
+            title: LocalizationService.instance.t('Push failed'),
           );
         }
         return;
@@ -504,7 +505,7 @@ class RemoteService {
         AppPopup.error(
           context,
           CloneService.redactCloneOutput(CloneService.firstLine(retry)),
-          title: 'Push failed',
+          title: LocalizationService.instance.t('Push failed'),
         );
         return;
       }
@@ -528,13 +529,13 @@ class RemoteService {
 
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Force push',
+      title: LocalizationService.instance.t('Force push'),
       message:
           'Force push "$branch" to "$remote"?\n\n'
           'Uses --force-with-lease: it refuses when the remote has commits you '
           'have not fetched yet.\n\n'
           'Remote history will be overwritten by your local branch.',
-      confirmLabel: 'Force push',
+      confirmLabel: LocalizationService.instance.t('Force push'),
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
@@ -571,7 +572,7 @@ class RemoteService {
         AppPopup.error(
           context,
           '${CloneService.redactCloneOutput(CloneService.firstLine(result))}$hint',
-          title: 'Force push failed',
+          title: LocalizationService.instance.t('Force push failed'),
         );
         return;
       }
@@ -593,11 +594,14 @@ class RemoteService {
 
     final int? direction = await AppPopup.choice(
       context,
-      title: 'Sync tags',
-      message: 'Which direction do you want to sync tags with $remote?',
+      title: LocalizationService.instance.t('Sync tags'),
+      message: LocalizationService.instance.t(
+        'Which direction do you want to sync tags with {remote}?',
+        <String, Object?>{'remote': remote},
+      ),
       options: <String>[
-        'Push local tags to $remote',
-        'Fetch tags from $remote',
+        LocalizationService.instance.t('Push local tags to {remote}', <String, Object?>{'remote': remote}),
+        LocalizationService.instance.t('Fetch tags from {remote}', <String, Object?>{'remote': remote}),
       ],
     );
     if (!context.mounted || direction == null) return;
@@ -623,20 +627,20 @@ class RemoteService {
               'Some tags exist on $remote at a different commit and were not '
               'updated.\n\nDelete them on the remote (or locally) and retry if '
               'you really want to replace them.',
-              title: 'Tags not updated',
+              title: LocalizationService.instance.t('Tags not updated'),
             );
             return;
           }
           AppPopup.error(
             context,
             CloneService.redactCloneOutput(CloneService.firstLine(result)),
-            title: 'Push tags failed',
+            title: LocalizationService.instance.t('Push tags failed'),
           );
         } else {
           AppPopup.error(
             context,
             CloneService.redactCloneOutput(CloneService.firstLine(result)),
-            title: 'Fetch tags failed',
+            title: LocalizationService.instance.t('Fetch tags failed'),
           );
         }
         return;
@@ -673,7 +677,7 @@ class RemoteService {
         AppPopup.error(
           context,
           CloneService.redactCloneOutput(CloneService.firstLine(result)),
-          title: 'Rename failed',
+          title: LocalizationService.instance.t('Rename failed'),
         );
         return;
       }
@@ -689,12 +693,12 @@ class RemoteService {
     if (root == null) return;
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Remove remote',
+      title: LocalizationService.instance.t('Remove remote'),
       message:
           'Remove remote "$name" from this repository?\n\n'
           'Only the local remote configuration and its remote-tracking '
           'branches are removed; the server is not touched.',
-      confirmLabel: 'Remove',
+      confirmLabel: LocalizationService.instance.t('Remove'),
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
@@ -712,7 +716,7 @@ class RemoteService {
         AppPopup.error(
           context,
           CloneService.redactCloneOutput(CloneService.firstLine(result)),
-          title: 'Remove failed',
+          title: LocalizationService.instance.t('Remove failed'),
         );
         return;
       }

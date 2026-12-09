@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+import '../core/AppPaths.dart';
 import '../core/ThemeService.dart';
 
 import 'package:flutter/scheduler.dart';
@@ -1497,7 +1498,7 @@ class _GitignoreDialogState extends State<GitignoreDialog> {
     _externalEditorBusy = true;
     Directory? tempDir;
     try {
-      tempDir = await Directory.systemTemp.createTemp('commitree_gitignore_');
+      tempDir = await AppPaths.createTempDir('commitree_gitignore');
       final File tempFile = File(
         '${tempDir.path}${Platform.pathSeparator}.gitignore',
       );

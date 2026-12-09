@@ -8,6 +8,7 @@ import '../core/ThemeService.dart';
 import '../views/GitGraphView.dart';
 import '../views/TerminalPane.dart';
 import 'Sidebar.dart';
+import '../core/Localization.dart';
 
 class Workspace extends StatefulWidget {
   const Workspace({super.key});
@@ -32,6 +33,7 @@ class _WorkspaceState extends State<Workspace> {
   void initState() {
     super.initState();
     RepoWatcher.instance.addListener(_onRepositoryChanged);
+    ThemeService.instance.palette.addListener(_onPaletteChanged);
     RepoWatcher.instance.ensureStarted();
     _rootPath = RepoWatcher.instance.rootPath;
     _repositoryGeneration = RepoWatcher.instance.generation;
@@ -40,7 +42,12 @@ class _WorkspaceState extends State<Workspace> {
   @override
   void dispose() {
     RepoWatcher.instance.removeListener(_onRepositoryChanged);
+    ThemeService.instance.palette.removeListener(_onPaletteChanged);
     super.dispose();
+  }
+
+  void _onPaletteChanged() {
+    if (mounted) setState(() {});
   }
 
   void _onRepositoryChanged() {
@@ -103,9 +110,7 @@ class _WorkspaceState extends State<Workspace> {
         child: Container(
           alignment: Alignment.center,
           color: Colors.transparent,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            curve: Curves.easeOut,
+          child: Container(
             width: active ? 2 : 1,
             color: active ? p.accent : p.border,
           ),
@@ -232,9 +237,7 @@ class _WorkspaceState extends State<Workspace> {
           height: 7,
           alignment: Alignment.center,
           color: Colors.transparent,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            curve: Curves.easeOut,
+          child: Container(
             width: double.infinity,
             height: active ? 2 : 1,
             color: active ? p.accent : p.border,
@@ -280,8 +283,7 @@ class _WorkspaceState extends State<Workspace> {
               children: <Widget>[
                 SvgPicture.asset('res/icons/bottom.svg', width: 12, height: 12),
                 const SizedBox(width: 7),
-                Text(
-                  'Terminal',
+                Text(LocalizationService.instance.t('Terminal'),
                   style: TextStyle(
                     fontFamily: kUiFontFamily,
                     fontFamilyFallback: kUiFontFallback,

@@ -56,8 +56,7 @@ class CommitPickerDialog extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 4),
-              Text(
-                'Pick a commit on the current branch.',
+              Text(LocalizationService.instance.t('Pick a commit on the current branch.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: ThemeService.instance.palette.value.muted,
@@ -68,8 +67,7 @@ class CommitPickerDialog extends StatelessWidget {
                 child: commits.isEmpty
                     ? Padding(
                         padding: EdgeInsets.symmetric(vertical: 24),
-                        child: Text(
-                          'No commits available',
+                        child: Text(LocalizationService.instance.t('No commits available'),
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12.5,

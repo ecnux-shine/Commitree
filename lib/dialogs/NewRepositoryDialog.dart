@@ -126,8 +126,7 @@ class _NewRepositoryDialogState extends State<_NewRepositoryDialog> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      'New Repository',
+                    child: Text(LocalizationService.instance.t('New Repository'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -150,8 +149,7 @@ class _NewRepositoryDialogState extends State<_NewRepositoryDialog> {
                 ],
               ),
               SizedBox(height: 4),
-              Text(
-                'Initialize a Git repository in an existing folder or a new one.',
+              Text(LocalizationService.instance.t('Initialize a Git repository in an existing folder or a new one.'),
                 style: TextStyle(
                   fontSize: 11.5,
                   color: ThemeService.instance.palette.value.muted,
@@ -221,8 +219,7 @@ class _NewRepositoryDialogState extends State<_NewRepositoryDialog> {
                   SizedBox(width: 9),
                   GestureDetector(
                     onTap: () => setState(() => _createFolder = !_createFolder),
-                    child: Text(
-                      'Create a new folder',
+                    child: Text(LocalizationService.instance.t('Create a new folder'),
                       style: TextStyle(
                         fontSize: 12,
                         color: ThemeService.instance.palette.value.text,

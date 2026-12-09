@@ -76,8 +76,7 @@ class _EditCommitMessageDialogState extends State<EditCommitMessageDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Text(
-                'Edit commit message',
+              Text(LocalizationService.instance.t('Edit commit message'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -134,8 +133,7 @@ class _EditCommitMessageDialogState extends State<EditCommitMessageDialog> {
                 borderRadius: 6,
               ),
               SizedBox(height: 10),
-              Text(
-                'First line becomes the title; leave a blank line before the body.',
+              Text(LocalizationService.instance.t('First line becomes the title; leave a blank line before the body.'),
                 style: TextStyle(
                   fontSize: 10.5,
                   color: ThemeService.instance.palette.value.muted,

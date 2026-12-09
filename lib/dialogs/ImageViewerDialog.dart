@@ -140,7 +140,7 @@ class _ImageViewerDialog extends StatelessWidget {
   Widget _buildBody() {
     final File file = File(path);
     if (!file.existsSync()) {
-      return _ImageMessage(text: 'File not found.');
+      return _ImageMessage(text: LocalizationService.instance.t('File not found.'));
     }
 
     if (_isSvg) {

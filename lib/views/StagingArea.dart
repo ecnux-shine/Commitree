@@ -321,7 +321,7 @@ class _StagingAreaState extends State<StagingArea> {
     final bool hasOverride = PushSettings.explicitTarget != null;
     final double menuWidth = _pushMenuWidth(<String>[
       'Push settings…',
-      if (hasOverride) 'Follow current branch',
+      if (hasOverride) _t('Follow current branch'),
     ]);
     final double menuHeight = hasOverride ? 72 : 40;
     final Offset position = Offset(
@@ -362,7 +362,7 @@ class _StagingAreaState extends State<StagingArea> {
                           PushSettings.setTarget(null);
                           _showInfo('Push target follows the current branch');
                         },
-                        text: 'Follow current branch',
+                        text: _t('Follow current branch'),
                       ),
                   ],
                 ),
@@ -386,7 +386,7 @@ class _StagingAreaState extends State<StagingArea> {
     final String preview = paths.take(5).join('\n');
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Restore files',
+      title: LocalizationService.instance.t('Restore files'),
       message:
           'Discard working tree changes in ${paths.length} file(s)?\n\n'
           '$preview${paths.length > 5 ? '\n...' : ''}\n\n'
@@ -452,7 +452,7 @@ class _StagingAreaState extends State<StagingArea> {
                           _hideRowMenu();
                           _openDiff(entry);
                         },
-                        text: 'Open diff',
+                        text: _t('Open diff'),
                       ),
                       ToolButton(
                         onPress: run,
@@ -468,7 +468,7 @@ class _StagingAreaState extends State<StagingArea> {
                               hostContext,
                               'Untracked files cannot be restored by git; '
                               'delete them manually if they are not needed.',
-                              title: 'Untracked file',
+                              title: LocalizationService.instance.t('Untracked file'),
                             );
                           },
                           text: 'Untracked file…',
@@ -506,11 +506,12 @@ class _StagingAreaState extends State<StagingArea> {
     if (conflicts.isEmpty) return;
     final bool confirmed = await AppPopup.confirm(
       context,
-      title: 'Mark all resolved',
-      message:
-          'Mark ${conflicts.length} conflicted file(s) as resolved '
-          'using their current working-tree content?',
-      confirmLabel: 'Mark resolved',
+      title: LocalizationService.instance.t('Mark all resolved'),
+      message: LocalizationService.instance.t(
+        'Mark {count} conflicted file(s) as resolved using their current working-tree content?',
+        <String, Object?>{'count': conflicts.length},
+      ),
+      confirmLabel: LocalizationService.instance.t('Mark resolved'),
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -611,7 +612,7 @@ class _StagingAreaState extends State<StagingArea> {
       message:
           'Discard the in-progress ${_inProgress} and its unresolved '
           'conflicts? This cannot be undone.',
-      confirmLabel: 'Abort',
+      confirmLabel: LocalizationService.instance.t('Abort'),
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -981,9 +982,8 @@ class _StagingAreaState extends State<StagingArea> {
           ),
           if (_conflictCount > 0) ...[
             const SizedBox(height: 4),
-            const Text(
-              'Open a conflicted file to resolve it, or mark all as resolved.',
-              style: TextStyle(fontSize: 11, color: Color(0xFF8A5A00)),
+            Text(LocalizationService.instance.t('Open a conflicted file to resolve it, or mark all as resolved.'),
+              style: const TextStyle(fontSize: 11, color: Color(0xFF8A5A00)),
             ),
           ],
           const SizedBox(height: 8),
@@ -993,19 +993,19 @@ class _StagingAreaState extends State<StagingArea> {
             children: <Widget>[
               if (_conflictCount > 0)
                 _BannerAction(
-                  label: 'Mark all resolved',
+                  label: LocalizationService.instance.t('Mark all resolved'),
                   enabled: !_busy,
                   onTap: _resolveAllWithWorkspace,
                 ),
               if (_inProgress != null)
                 _BannerAction(
-                  label: 'Continue ${_inProgress}',
+                  label: '${LocalizationService.instance.t('Continue')} $_inProgress',
                   enabled: !_busy && _conflictCount == 0,
                   onTap: _continueOperation,
                 ),
               if (_inProgress != null)
                 _BannerAction(
-                  label: 'Abort ${_inProgress}',
+                  label: '${LocalizationService.instance.t('Abort')} $_inProgress',
                   enabled: !_busy,
                   onTap: _abortOperation,
                 ),
@@ -1029,8 +1029,7 @@ class _StagingAreaState extends State<StagingArea> {
               color: Color(0xFFB9BEC6),
             ),
             const SizedBox(height: 8),
-            Text(
-              'Not a Git repository',
+            Text(LocalizationService.instance.t('Not a Git repository'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -1051,7 +1050,7 @@ class _StagingAreaState extends State<StagingArea> {
             SizedBox(
               width: 166,
               child: _buildActionButton(
-                label: 'Initialize Git Repository',
+                label: LocalizationService.instance.t('Initialize Git Repository'),
                 primary: true,
                 enabled: !_busy,
                 onPress: _initializeRepository,
@@ -1127,7 +1126,7 @@ class _StagingAreaState extends State<StagingArea> {
               else if (_needsPush)
                 Expanded(
                   child: _buildActionButton(
-                    label: 'Push',
+                    label: LocalizationService.instance.t('Push'),
                     primary: true,
                     enabled: _canPush,
                     onPress: _push,

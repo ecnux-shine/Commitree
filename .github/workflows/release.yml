@@ -56,13 +56,16 @@ jobs:
           PUB_VERSION="${PUB_FULL%%+*}"
 
           # 决定用哪个来源作为标签
-          # 手动触发优先用输入值，其次 tag 事件用 ref_name，最后兜底拼 v+版本
+          # 手动触发优先用输入值，其次 tag 事件用 ref_name，最后取仓库最新 tag
           RAW_TAG="${{ inputs.tag }}"
           if [ -z "$RAW_TAG" ]; then
             if [ "${{ github.event_name }}" = "push" ]; then
               RAW_TAG="${{ github.ref_name }}"
             else
-              RAW_TAG="v${PUB_VERSION}"
+              RAW_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+              if [ -z "$RAW_TAG" ]; then
+                RAW_TAG="v${PUB_VERSION}"
+              fi
             fi
           fi
 
@@ -347,6 +350,13 @@ jobs:
     needs: [prepare, windows-build, linux-build]
     runs-on: ubuntu-latest
     steps:
+      # 拉取完整 git 历史
+      # 读取 annotated tag 的说明需要 tag 对象，浅克隆拿不到
+      - name: 检出代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       # 下载全部 artifact
       # merge-multiple 摊平到一层，避免按 artifact 名分子目录
       - name: 下载全部构建产物
@@ -383,14 +393,33 @@ jobs:
           sha256sum *.zip *.tar.gz *.exe > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      # 读取标签的详细说明
+      # 标题与正文都来自 tag 本身，不掺自动生成的提交列表
+      - name: 读取标签说明
+        id: notes
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          BODY=$(git for-each-ref --format='%(contents)' "refs/tags/${TAG}" || true)
+          # 轻量 tag 没有说明，退回 tag 名保证正文非空
+          if [ -z "$(printf '%s' "$BODY" | tr -d '[:space:]')" ]; then
+            BODY="$TAG"
+          fi
+          {
+            echo "body<<__COMMITREE_NOTES__"
+            echo "$BODY"
+            echo "__COMMITREE_NOTES__"
+          } >> "$GITHUB_OUTPUT"
+          echo "标签说明长度：${#BODY}"
+
       # 建 Release 并挂载全部资产
       # 任一文件匹配不到则失败，防止发出缺包的版本
       - name: 发布
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ needs.prepare.outputs.tag }}
-          name: ${{ env.APP_NAME }} ${{ needs.prepare.outputs.tag }}
-          generate_release_notes: true
+          name: ${{ needs.prepare.outputs.tag }}
+          body: ${{ steps.notes.outputs.body }}
           draft: false
           prerelease: false
           make_latest: true

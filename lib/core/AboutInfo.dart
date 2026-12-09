@@ -18,7 +18,7 @@ class AboutInfo {
   final String? tag;
   final String notes;
   final bool remote;
-  static const String currentVersion = '0.1.0+1';
+  static const String currentVersion = '0.1.1+1';
   static const String flutterVersion = '3.47.9';
   static const String windowManagerVersion = '0.6.0';
   static const String terminalVersion = 'xterm3 6.6.0';
@@ -39,11 +39,9 @@ class AboutInfo {
   );
 
   static File _cacheFile() => File(
-    <String>[
-      AppPaths.appRoot().path,
-      '.tmp',
-      'about.json',
-    ].join(Platform.pathSeparator),
+    <String>[AppPaths.cacheDir().path, 'about.json'].join(
+      Platform.pathSeparator,
+    ),
   );
 
   static Future<AboutInfo> load({bool refresh = false}) async {
@@ -238,7 +236,7 @@ class AboutInfo {
       );
       final ({String tag, String sha}) latest = entries.last;
 
-      temp = await Directory.systemTemp.createTemp('commitree_about_');
+      temp = await AppPaths.createTempDir('commitree_about');
       await GitExec.run(
         <String>['init', '--bare', temp.path],
         stdoutEncoding: utf8,
